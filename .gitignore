@@ -1,0 +1,15 @@
+# OS & Editor
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Logs & Locks
+*.log
+.agents/auto-sync.log
+.agents/*.lock
+
+# Dependencies & Build
+node_modules/
+dist/
+build/
+.env

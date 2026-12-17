@@ -1,0 +1,23 @@
+{
+  "auto-commit-push": {
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\auto-commit-push.ps1 -HookMode",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\auto-commit-push.ps1 -HookMode",
+        "timeout": 30
+      }
+    ]
+  }
+}
