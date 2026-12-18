@@ -231,7 +231,7 @@ export default function HeroCardStack() {
                   <img
                     src="/assets/logo/ekvin-logo-light.png"
                     alt="Ekvin Construction"
-                    className="no-blueprint w-32 sm:w-36 h-auto object-contain [filter:drop-shadow(0_0_14px_rgba(56,189,248,0.55))]"
+                    className="no-blueprint w-28 sm:w-32 h-auto object-contain -translate-y-2 [filter:drop-shadow(0_0_14px_rgba(56,189,248,0.55))]"
                   />
                 </motion.div>
               )}
