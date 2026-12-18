@@ -303,15 +303,17 @@ export default function HomePage() {
           ==================================================================== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          scrolled ? 'h-[72px] bg-[#090f1d]/80 backdrop-blur-xl border-b border-slate-400/15' : 'h-20 bg-transparent'
+          scrolled ? 'h-[78px] bg-[#090f1d]/85 backdrop-blur-xl border-b border-slate-400/15' : 'h-24 bg-transparent'
         }`}
       >
         <div className="mx-auto w-[min(1360px,92vw)] h-full flex items-center justify-between gap-4">
-          <a href="#top" className="inline-flex items-center hover:scale-[1.03] transition-transform">
+          <a href="#top" className="inline-flex items-center shrink-0 hover:scale-[1.03] transition-transform">
             <img
               src="/assets/logo/ekvin-logo.png"
               alt="Ekvin Construction"
-              className="no-blueprint h-12 w-auto object-contain [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_12px_rgba(56,189,248,0.45))]"
+              className={`no-blueprint w-auto object-contain transition-all duration-300 [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))] ${
+                scrolled ? 'h-12 sm:h-14' : 'h-14 sm:h-16'
+              }`}
             />
           </a>
 
@@ -974,7 +976,7 @@ export default function HomePage() {
             <img
               src="/assets/logo/ekvin-logo.png"
               alt="Ekvin Construction"
-              className="no-blueprint h-12 w-auto mb-3 [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_12px_rgba(56,189,248,0.45))]"
+              className="no-blueprint h-16 sm:h-[72px] w-auto mb-3 [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))]"
             />
             <p className="text-sm text-slate-400 max-w-sm">
               Next-generation construction engineering, landmark architecture &amp; heavy machinery rental and sales.
