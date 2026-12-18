@@ -515,41 +515,68 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Crossed Kinetic Construction Tape Ribbon (Edge-to-Edge) */}
-      <div className="relative py-12 overflow-hidden select-none" aria-hidden="true">
-        {/* Back Crossed Tape (Dark Obsidian + Amber Text, Scrolling Reverse) */}
+      {/* Crossed Kinetic Construction Tape Ribbon (Brushed Industrial Gold & Obsidian) */}
+      <div className="relative py-14 overflow-hidden select-none" aria-hidden="true">
+        {/* Back Crossed Tape (Deep Obsidian + Subtle Gold Edge, Scrolling Reverse) */}
         <div
-          style={{ backgroundColor: '#090f1d', borderColor: 'rgba(250, 204, 21, 0.55)' }}
-          className="relative z-10 w-[112vw] -ml-[6vw] rotate-[2.2deg] border-y-2 py-3 shadow-2xl"
+          style={{
+            backgroundColor: '#070c18',
+            borderColor: 'rgba(217, 119, 6, 0.5)'
+          }}
+          className="relative z-10 w-[112vw] -ml-[6vw] rotate-[2.2deg] border-y py-3 shadow-2xl"
         >
-          <div className="flex gap-10 whitespace-nowrap animate-marquee-reverse font-display text-sm sm:text-base font-extrabold tracking-[0.18em] uppercase text-amber-400">
+          <div
+            style={{ fontFamily: "'Bebas Neue', sans-serif" }}
+            className="flex gap-10 whitespace-nowrap animate-marquee-reverse text-lg sm:text-xl tracking-[0.24em] uppercase text-amber-400/90"
+          >
             {Array.from({ length: 12 }).map((_, idx) => (
-              <span key={idx} className="inline-flex items-center gap-6">
-                <span>•</span>
+              <span key={idx} className="inline-flex items-center gap-7">
+                <span className="text-sky-400">◆</span>
                 <span>EKVIN CONSTRUCTION</span>
-                <span>•</span>
-                <span className="text-sky-400">HEAVY MACHINERY RENT &amp; SALES</span>
+                <span className="text-sky-400">◆</span>
+                <span className="text-slate-300">HEAVY MACHINERY RENT &amp; SALES</span>
               </span>
             ))}
           </div>
         </div>
 
-        {/* Front Iconic Yellow Construction Tape (Scrolling Forward) */}
+        {/* Front Industrial Brushed-Gold Construction Tape with Hazard Micro-Borders */}
         <div
           style={{
-            background: 'linear-gradient(90deg, #facc15 0%, #fbbf24 50%, #f59e0b 100%)',
-            color: '#050810'
+            background: 'linear-gradient(180deg, #d99b18 0%, #c8860b 52%, #a96d08 100%)',
+            color: '#090d16'
           }}
-          className="relative z-20 w-[112vw] -ml-[6vw] -mt-9 -rotate-[2.2deg] border-y-2 border-black/80 py-3.5 shadow-[0_14px_40px_rgba(0,0,0,0.55)]"
+          className="relative z-20 w-[112vw] -ml-[6vw] -mt-10 -rotate-[2.2deg] shadow-[0_18px_45px_rgba(0,0,0,0.65)]"
         >
-          <div className="flex gap-10 whitespace-nowrap animate-marquee font-display text-base sm:text-lg font-black tracking-[0.16em] uppercase text-[#050810]">
+          {/* Top Hazard Micro-Stripe */}
+          <div
+            className="h-[5px] w-full opacity-85"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(-45deg, #090d16 0px, #090d16 8px, transparent 8px, transparent 16px)'
+            }}
+          />
+
+          <div
+            style={{ fontFamily: "'Bebas Neue', sans-serif" }}
+            className="py-2.5 flex gap-10 whitespace-nowrap animate-marquee text-2xl sm:text-[1.75rem] leading-none tracking-[0.26em] uppercase text-[#090d16]"
+          >
             {Array.from({ length: 14 }).map((_, idx) => (
-              <span key={idx} className="inline-flex items-center gap-6">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#050810]" />
+              <span key={idx} className="inline-flex items-center gap-8">
+                <span className="w-2 h-2 rotate-45 bg-[#090d16]" />
                 <span>EKVIN CONSTRUCTION</span>
               </span>
             ))}
           </div>
+
+          {/* Bottom Hazard Micro-Stripe */}
+          <div
+            className="h-[5px] w-full opacity-85"
+            style={{
+              backgroundImage:
+                'repeating-linear-gradient(-45deg, #090d16 0px, #090d16 8px, transparent 8px, transparent 16px)'
+            }}
+          />
         </div>
       </div>
 
