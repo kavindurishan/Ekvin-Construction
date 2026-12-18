@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -46,6 +46,12 @@ export default function HomePage() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
   const [mobileMenu, setMobileMenu] = useState(false);
+  const navLockUntilRef = useRef(0);
+
+  function selectNavSection(id) {
+    navLockUntilRef.current = Date.now() + 750;
+    setActiveSection(id);
+  }
 
   // Filters & Modes
   const [projectFilter, setProjectFilter] = useState('All');
@@ -158,7 +164,8 @@ export default function HomePage() {
       const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       setElevation(Math.round(Math.min(1, Math.max(0, sy / maxS)) * 142));
 
-      // Scroll-spy for active navbar section
+      // Scroll-spy for active navbar section (paused briefly right after manual click)
+      if (Date.now() < navLockUntilRef.current) return;
       const offset = sy + 160;
       let current = 'top';
       for (const item of NAV_ITEMS) {
@@ -352,31 +359,24 @@ export default function HomePage() {
             />
           </motion.a>
 
-          <nav className="hidden lg:flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/55 border border-slate-400/15 backdrop-blur-md">
+          <nav className="hidden lg:flex items-center gap-7">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
-                  onClick={() => setActiveSection(item.id)}
-                  className={`relative px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
-                    isActive ? 'text-white' : 'text-slate-300 hover:text-white'
+                  onClick={() => selectNavSection(item.id)}
+                  className={`relative py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                    isActive ? 'text-white font-semibold' : 'text-slate-300 hover:text-white'
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeNavPill"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute inset-0 rounded-xl bg-sky-500/20 border border-sky-400/50 shadow-[0_0_18px_rgba(14,165,233,0.28)]"
-                    />
-                  )}
-                  <span className="relative z-10">{item.label}</span>
+                  <span>{item.label}</span>
                   {isActive && (
                     <motion.span
                       layoutId="activeNavUnderline"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                      className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-sky-400 to-amber-400"
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 shadow-[0_0_10px_rgba(250,204,21,0.75)]"
                     />
                   )}
                 </a>
@@ -1239,7 +1239,7 @@ export default function HomePage() {
 
           {/* Bottom Copyright */}
           <div className="pt-5 border-t border-slate-400/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
-            <span>© 2026 Ekvin Construction (Pvt) Ltd. All Rights Reserved.</span>
+            <span>© 2026 Ekvin Construction. All Rights Reserved.</span>
             <span className="font-mono text-[11px] text-slate-400">
               Engineered for <span className="text-sky-400 font-semibold">Ekvin Construction</span> · Sri Lanka
             </span>
