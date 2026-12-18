@@ -231,11 +231,8 @@ export default function HeroCardStack() {
                   <img
                     src="/assets/logo/ekvin-logo-light.png"
                     alt="Ekvin Construction"
-                    className="no-blueprint w-28 sm:w-32 h-auto object-contain mb-2 [filter:drop-shadow(0_0_14px_rgba(56,189,248,0.55))]"
+                    className="no-blueprint w-32 sm:w-36 h-auto object-contain [filter:drop-shadow(0_0_14px_rgba(56,189,248,0.55))]"
                   />
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 font-mono text-[9px] font-bold tracking-widest uppercase text-amber-300">
-                    CIDA CS2 · FLEET
-                  </span>
                 </motion.div>
               )}
             </AnimatePresence>
