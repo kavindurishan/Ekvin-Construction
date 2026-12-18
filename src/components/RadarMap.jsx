@@ -1,8 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
-import { MapPin, Compass, RotateCcw } from 'lucide-react';
+import { MapPin, ZoomIn, ZoomOut, Star } from 'lucide-react';
 
 const REGIONS = [
   {
@@ -11,8 +9,9 @@ const REGIONS = [
     short: 'Badalkumbura (HQ)',
     badge: 'MAIN PLANT YARD & HQ',
     coords: '6.8939° N, 81.2519° E',
-    lat: 6.8939,
-    lng: 81.2519,
+    x: 64.5,
+    y: 65.5,
+    labelPos: 'top',
     isHQ: true,
     activeProjects: 18,
     fleetUnits: 46,
@@ -25,8 +24,9 @@ const REGIONS = [
     short: 'Badulla',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.9934° N, 81.0550° E',
-    lat: 6.9934,
-    lng: 81.055,
+    x: 57.5,
+    y: 61.5,
+    labelPos: 'left',
     isHQ: false,
     activeProjects: 11,
     fleetUnits: 16,
@@ -39,8 +39,9 @@ const REGIONS = [
     short: 'Monaragala',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.8728° N, 81.3507° E',
-    lat: 6.8728,
-    lng: 81.3507,
+    x: 70,
+    y: 66.5,
+    labelPos: 'right',
     isHQ: false,
     activeProjects: 14,
     fleetUnits: 22,
@@ -53,8 +54,9 @@ const REGIONS = [
     short: 'Siyambalanduwa',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.9061° N, 81.5514° E',
-    lat: 6.9061,
-    lng: 81.5514,
+    x: 77,
+    y: 63.5,
+    labelPos: 'top-right',
     isHQ: false,
     activeProjects: 7,
     fleetUnits: 12,
@@ -67,8 +69,9 @@ const REGIONS = [
     short: 'Wellawaya',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.7369° N, 81.1028° E',
-    lat: 6.7369,
-    lng: 81.1028,
+    x: 59,
+    y: 70.5,
+    labelPos: 'left',
     isHQ: false,
     activeProjects: 9,
     fleetUnits: 14,
@@ -81,8 +84,9 @@ const REGIONS = [
     short: 'Kataragama',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.4135° N, 81.3346° E',
-    lat: 6.4135,
-    lng: 81.3346,
+    x: 68,
+    y: 77,
+    labelPos: 'bottom',
     isHQ: false,
     activeProjects: 8,
     fleetUnits: 11,
@@ -93,119 +97,18 @@ const REGIONS = [
 
 const HQ = REGIONS[0];
 
-export default function RadarMap({ isLight = false }) {
+export default function RadarMap() {
   const [activeId, setActiveId] = useState('badalkumbura');
-  const mapElRef = useRef(null);
-  const mapRef = useRef(null);
-  const tileLayerRef = useRef(null);
-  const markersRef = useRef({});
+  const [zoomed, setZoomed] = useState(false);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const current = REGIONS.find((r) => r.id === activeId) || HQ;
 
-  // Initialize Real Leaflet Map of Sri Lanka
-  useEffect(() => {
-    if (!mapElRef.current || mapRef.current) return;
-
-    const map = L.map(mapElRef.current, {
-      center: [6.79, 81.28],
-      zoom: 9,
-      zoomControl: true,
-      scrollWheelZoom: false
-    });
-    mapRef.current = map;
-
-    // Dispatch route polylines from Badalkumbura Main Yard to every project zone
-    REGIONS.filter((r) => !r.isHQ).forEach((r) => {
-      L.polyline(
-        [
-          [HQ.lat, HQ.lng],
-          [r.lat, r.lng]
-        ],
-        {
-          color: '#38bdf8',
-          weight: 2,
-          opacity: 0.65,
-          dashArray: '6 8'
-        }
-      ).addTo(map);
-    });
-
-    // Add interactive glowing markers for each town
-    REGIONS.forEach((r) => {
-      const html = r.isHQ
-        ? `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:28px;height:28px;">
-             <span style="position:absolute;inset:-6px;border-radius:9999px;background:rgba(250,204,21,0.35);animation:radarPing 2s infinite;"></span>
-             <span style="width:16px;height:16px;border-radius:9999px;background:#facc15;border:3px solid #050810;box-shadow:0 0 16px #facc15;"></span>
-           </div>`
-        : `<div style="position:relative;display:flex;align-items:center;justify-content:center;width:22px;height:22px;">
-             <span style="position:absolute;inset:-4px;border-radius:9999px;background:rgba(14,165,233,0.35);animation:radarPing 2.4s infinite;"></span>
-             <span style="width:12px;height:12px;border-radius:9999px;background:#0ea5e9;border:2.5px solid #050810;box-shadow:0 0 12px #0ea5e9;"></span>
-           </div>`;
-
-      const icon = L.divIcon({
-        html,
-        className: 'ekvin-map-marker',
-        iconSize: r.isHQ ? [28, 28] : [22, 22],
-        iconAnchor: r.isHQ ? [14, 14] : [11, 11]
-      });
-
-      const marker = L.marker([r.lat, r.lng], { icon })
-        .addTo(map)
-        .bindTooltip(r.isHQ ? '★ Badalkumbura (Main Yard)' : r.short, {
-          permanent: true,
-          direction: r.id === 'badulla' || r.id === 'wellawaya' ? 'left' : 'right',
-          offset: [r.id === 'badulla' || r.id === 'wellawaya' ? -10 : 10, 0],
-          className: r.isHQ ? 'ekvin-tooltip-hq' : 'ekvin-tooltip'
-        });
-
-      marker.on('click', () => {
-        setActiveId(r.id);
-      });
-
-      markersRef.current[r.id] = marker;
-    });
-
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-  }, []);
-
-  // Swap Dark Matter / Voyager Light tiles when theme changes
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    if (tileLayerRef.current) {
-      map.removeLayer(tileLayerRef.current);
-    }
-
-    const tileUrl = isLight
-      ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
-      : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-
-    tileLayerRef.current = L.tileLayer(tileUrl, {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 18
-    }).addTo(map);
-  }, [isLight]);
-
-  // Fly smoothly to selected region
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !current) return;
-    map.flyTo([current.lat, current.lng], current.isHQ ? 10 : 10, {
-      duration: 0.9
-    });
-  }, [activeId]);
-
-  function resetSriLankaView() {
-    mapRef.current?.flyTo([7.55, 80.75], 7, { duration: 1.0 });
-  }
-
-  function focusUvaZone() {
-    mapRef.current?.flyTo([6.79, 81.28], 9, { duration: 0.9 });
+  function handleMouseMove(e) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -9;
+    const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 9;
+    setTilt({ rx, ry });
   }
 
   return (
@@ -229,28 +132,139 @@ export default function RadarMap({ isLight = false }) {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          {/* Real Interactive Sri Lanka Map */}
-          <div className="theme-card lg:col-span-7 relative rounded-3xl overflow-hidden border border-sky-400/30 shadow-2xl min-h-[440px]">
-            <div ref={mapElRef} className="w-full h-full min-h-[440px] z-10" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Photorealistic 3D Sri Lanka Diorama Stage */}
+          <div
+            onMouseMove={handleMouseMove}
+            onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
+            className="lg:col-span-6 relative rounded-3xl overflow-hidden border border-sky-400/30 bg-[#071324] shadow-[0_30px_80px_rgba(0,0,0,0.65)]"
+            style={{ perspective: '1100px' }}
+          >
+            {/* Zoom Toggle Button */}
+            <button
+              type="button"
+              onClick={() => setZoomed((z) => !z)}
+              className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#050810]/85 backdrop-blur border border-sky-400/45 text-xs font-mono text-sky-300 hover:bg-sky-500/20 transition shadow-lg"
+            >
+              {zoomed ? (
+                <>
+                  <ZoomOut className="w-3.5 h-3.5" /> Full Island
+                </>
+              ) : (
+                <>
+                  <ZoomIn className="w-3.5 h-3.5" /> Zoom Uva Zone
+                </>
+              )}
+            </button>
 
-            {/* Map View Controls Overlay */}
-            <div className="absolute top-3.5 right-3.5 z-[400] flex gap-2">
-              <button
-                type="button"
-                onClick={focusUvaZone}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#050810]/85 backdrop-blur border border-sky-400/40 text-xs font-mono text-sky-300 hover:bg-sky-500/20 transition"
-              >
-                <Compass className="w-3.5 h-3.5" /> Project Zone
-              </button>
-              <button
-                type="button"
-                onClick={resetSriLankaView}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#050810]/85 backdrop-blur border border-slate-400/30 text-xs font-mono text-slate-200 hover:border-amber-400 transition"
-              >
-                <RotateCcw className="w-3.5 h-3.5" /> Full Sri Lanka
-              </button>
+            {/* Legend Badge */}
+            <div className="absolute top-4 left-4 z-30 px-3 py-1.5 rounded-xl bg-[#050810]/80 backdrop-blur border border-amber-400/40 font-mono text-[10px] text-amber-300 flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+              3D RELIEF · SRI LANKA
             </div>
+
+            {/* Interactive 3D Tilting & Zooming Map Wrapper */}
+            <motion.div
+              animate={{
+                rotateX: zoomed ? 0 : tilt.rx,
+                rotateY: zoomed ? 0 : tilt.ry,
+                scale: zoomed ? 1.85 : 1,
+                x: zoomed ? '-16%' : '0%',
+                y: zoomed ? '-18%' : '0%'
+              }}
+              transition={{ type: 'spring', stiffness: 140, damping: 20 }}
+              className="relative w-full aspect-[3/4] max-h-[620px] mx-auto select-none"
+            >
+              <img
+                src="/assets/images/sri-lanka-3d.jpg"
+                alt="3D Photorealistic Relief Map of Sri Lanka"
+                className="no-blueprint w-full h-full object-cover"
+              />
+
+              {/* Glowing Dispatch Arcs from Badalkumbura Main Yard */}
+              <svg
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute inset-0 w-full h-full z-10"
+              >
+                {REGIONS.filter((r) => !r.isHQ).map((r) => {
+                  const isSelected = activeId === r.id || activeId === 'badalkumbura';
+                  const midX = (HQ.x + r.x) / 2;
+                  const midY = Math.min(HQ.y, r.y) - 3.5;
+                  return (
+                    <path
+                      key={r.id}
+                      d={`M ${HQ.x} ${HQ.y} Q ${midX} ${midY} ${r.x} ${r.y}`}
+                      fill="none"
+                      stroke={isSelected ? '#facc15' : '#38bdf8'}
+                      strokeWidth={isSelected ? '0.45' : '0.3'}
+                      strokeDasharray="1.2 1.2"
+                      opacity={isSelected ? 0.95 : 0.6}
+                    />
+                  );
+                })}
+              </svg>
+
+              {/* Interactive 3D Floating Location Pins */}
+              {REGIONS.map((r) => {
+                const isActive = r.id === activeId;
+                const labelOffset =
+                  r.labelPos === 'left'
+                    ? 'right-full mr-2 top-1/2 -translate-y-1/2'
+                    : r.labelPos === 'right'
+                      ? 'left-full ml-2 top-1/2 -translate-y-1/2'
+                      : r.labelPos === 'top-right'
+                        ? 'left-full ml-1.5 -top-5'
+                        : r.labelPos === 'bottom'
+                          ? 'top-full mt-2 left-1/2 -translate-x-1/2'
+                          : 'bottom-full mb-2 left-1/2 -translate-x-1/2';
+
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setActiveId(r.id)}
+                    style={{ left: `${r.x}%`, top: `${r.y}%` }}
+                    className={`absolute -translate-x-1/2 -translate-y-1/2 group ${
+                      isActive ? 'z-30' : 'z-20'
+                    }`}
+                  >
+                    {/* Pulsing Radar Ring */}
+                    <span
+                      className={`radar-ping absolute -inset-2 rounded-full ${
+                        r.isHQ ? 'bg-amber-400/50' : 'bg-sky-400/45'
+                      }`}
+                    />
+
+                    {/* Pin Core */}
+                    <span
+                      className={`relative flex items-center justify-center rounded-full border-2 border-[#050810] transition-transform duration-200 ${
+                        r.isHQ
+                          ? 'w-5 h-5 bg-gradient-to-br from-yellow-300 to-amber-500 shadow-[0_0_20px_#facc15]'
+                          : isActive
+                            ? 'w-4 h-4 bg-amber-400 scale-125 shadow-[0_0_16px_#facc15]'
+                            : 'w-3.5 h-3.5 bg-sky-400 group-hover:scale-125 shadow-[0_0_12px_#38bdf8]'
+                      }`}
+                    >
+                      {r.isHQ && <Star className="w-2.5 h-2.5 text-slate-950 fill-slate-950" />}
+                    </span>
+
+                    {/* Floating Tag */}
+                    <span
+                      className={`pointer-events-none absolute ${labelOffset} whitespace-nowrap px-2 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-wide shadow-lg transition-all ${
+                        r.isHQ
+                          ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950'
+                          : isActive
+                            ? 'bg-sky-400 text-slate-950 scale-105'
+                            : 'bg-[#050810]/90 text-slate-100 border border-sky-400/45'
+                      }`}
+                    >
+                      {r.isHQ ? '★ Badalkumbura HQ' : r.short}
+                    </span>
+                  </button>
+                );
+              })}
+            </motion.div>
           </div>
 
           {/* Region Details Card */}
@@ -258,7 +272,7 @@ export default function RadarMap({ isLight = false }) {
             key={current.id}
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="theme-card lg:col-span-5 p-7 rounded-3xl bg-[#0d1526]/85 border border-sky-400/35 flex flex-col justify-between"
+            className="theme-card lg:col-span-6 p-7 sm:p-8 rounded-3xl bg-[#0d1526]/85 border border-sky-400/35 flex flex-col justify-between"
           >
             <div>
               <div className="flex flex-wrap gap-2 mb-6">
@@ -267,7 +281,7 @@ export default function RadarMap({ isLight = false }) {
                     key={r.id}
                     type="button"
                     onClick={() => setActiveId(r.id)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                       r.id === activeId
                         ? r.isHQ
                           ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-lg font-bold'
@@ -302,7 +316,7 @@ export default function RadarMap({ isLight = false }) {
 
             <a
               href="#contact"
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-semibold text-sm hover:brightness-110 transition"
+              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-semibold text-sm hover:brightness-110 transition"
             >
               Schedule Dispatch from Badalkumbura Yard
             </a>
