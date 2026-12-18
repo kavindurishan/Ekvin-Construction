@@ -467,27 +467,27 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75 }}
-            className="max-w-3xl"
+            className="max-w-5xl mx-auto text-center flex flex-col items-center"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 font-mono text-[11px] font-semibold tracking-widest text-sky-400 mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#facc15]" />
               CIDA CS2 · ISO 9001:2015 · SRI LANKA
             </div>
 
-            <h1 className="text-4xl sm:text-6xl xl:text-[4.25rem] font-extrabold leading-[1.04] mb-6 text-white">
+            <h1 className="w-full text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight mb-6 text-white">
               <span className="block">ENGINEERING</span>
-              <span className="block bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
+              <span className="inline-block px-2 bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
                 TOMORROW&apos;S
               </span>
               <span className="block">LANDMARKS.</span>
             </h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-2xl mb-9">
+            <p className="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto mb-9">
               Ekvin Construction unites precision architectural engineering, turnkey mega-projects, and a next-generation heavy machinery fleet available for{' '}
               <strong className="text-white">instant rental or outright purchase</strong>.
             </p>
 
-            <div className="flex flex-wrap gap-3.5">
+            <div className="flex flex-wrap justify-center gap-3.5">
               <a
                 href="#machinery"
                 onClick={() => selectNavSection('machinery')}
