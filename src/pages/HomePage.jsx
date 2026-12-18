@@ -1774,7 +1774,9 @@ export default function HomePage() {
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-4xl max-h-[88vh] bg-[#080e1c] border border-sky-400/40 rounded-3xl flex flex-col overflow-hidden"
+              className={`w-full max-w-4xl max-h-[88vh] border rounded-3xl flex flex-col overflow-hidden ${
+                isLight ? 'bg-white text-slate-900 border-slate-200' : 'bg-[#080e1c] text-slate-100 border-sky-400/40'
+              }`}
             >
               <div className="p-5 border-b border-slate-400/15 flex justify-between items-center">
                 <div>
