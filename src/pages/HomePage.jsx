@@ -515,26 +515,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Marquee Strip */}
-      <div className="theme-marquee border-y border-slate-400/15 bg-[#0b1120]/90 py-4 overflow-hidden">
-        <div className="flex gap-12 whitespace-nowrap animate-marquee font-display text-sm font-bold tracking-widest text-slate-400 uppercase">
-          {[
-            'HIGH-RISE COMMERCIAL TOWERS',
-            'HEAVY MACHINERY RENTAL & SALES',
-            'EXPRESSWAY & CIVIL INFRASTRUCTURE',
-            'LUXURY TROPICAL VILLAS',
-            'INDUSTRIAL PEB LOGISTICS HUBS',
-            'BIM & STRUCTURAL ENGINEERING',
-            'HIGH-RISE COMMERCIAL TOWERS',
-            'HEAVY MACHINERY RENTAL & SALES',
-            'EXPRESSWAY & CIVIL INFRASTRUCTURE',
-            'LUXURY TROPICAL VILLAS'
-          ].map((item, idx) => (
-            <span key={idx} className="inline-flex items-center gap-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-              {item}
-            </span>
-          ))}
+      {/* Crossed Kinetic Construction Tape Ribbon (Edge-to-Edge) */}
+      <div className="relative py-12 overflow-hidden select-none" aria-hidden="true">
+        {/* Back Crossed Tape (Dark Obsidian + Amber Text, Scrolling Reverse) */}
+        <div
+          style={{ backgroundColor: '#090f1d', borderColor: 'rgba(250, 204, 21, 0.55)' }}
+          className="relative z-10 w-[112vw] -ml-[6vw] rotate-[2.2deg] border-y-2 py-3 shadow-2xl"
+        >
+          <div className="flex gap-10 whitespace-nowrap animate-marquee-reverse font-display text-sm sm:text-base font-extrabold tracking-[0.18em] uppercase text-amber-400">
+            {Array.from({ length: 12 }).map((_, idx) => (
+              <span key={idx} className="inline-flex items-center gap-6">
+                <span>•</span>
+                <span>EKVIN CONSTRUCTION</span>
+                <span>•</span>
+                <span className="text-sky-400">HEAVY MACHINERY RENT &amp; SALES</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Front Iconic Yellow Construction Tape (Scrolling Forward) */}
+        <div
+          style={{
+            background: 'linear-gradient(90deg, #facc15 0%, #fbbf24 50%, #f59e0b 100%)',
+            color: '#050810'
+          }}
+          className="relative z-20 w-[112vw] -ml-[6vw] -mt-9 -rotate-[2.2deg] border-y-2 border-black/80 py-3.5 shadow-[0_14px_40px_rgba(0,0,0,0.55)]"
+        >
+          <div className="flex gap-10 whitespace-nowrap animate-marquee font-display text-base sm:text-lg font-black tracking-[0.16em] uppercase text-[#050810]">
+            {Array.from({ length: 14 }).map((_, idx) => (
+              <span key={idx} className="inline-flex items-center gap-6">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#050810]" />
+                <span>EKVIN CONSTRUCTION</span>
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
