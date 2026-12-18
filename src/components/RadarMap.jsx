@@ -307,16 +307,18 @@ export default function RadarMap() {
               <h3 className="text-2xl sm:text-3xl font-extrabold mb-3">{current.name}</h3>
               <p className="text-slate-400 text-sm leading-relaxed mb-7">{current.highlight}</p>
 
-              <div className="grid grid-cols-2 gap-4 mb-7">
-                <div className="p-4 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                  <div className="font-display text-3xl font-extrabold text-sky-400">{current.activeProjects}</div>
-                  <div className="text-xs text-slate-400 mt-1">Projects Delivered</div>
+              {current.isHQ && (
+                <div className="grid grid-cols-2 gap-4 mb-7">
+                  <div className="p-4 rounded-xl bg-white/[0.04] border border-slate-400/15">
+                    <div className="font-display text-3xl font-extrabold text-sky-400">{current.activeProjects}</div>
+                    <div className="text-xs text-slate-400 mt-1">Projects Delivered</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-white/[0.04] border border-slate-400/15">
+                    <div className="font-display text-3xl font-extrabold text-amber-400">{current.fleetUnits}</div>
+                    <div className="text-xs text-slate-400 mt-1">Ready Machinery Units</div>
+                  </div>
                 </div>
-                <div className="p-4 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                  <div className="font-display text-3xl font-extrabold text-amber-400">{current.fleetUnits}</div>
-                  <div className="text-xs text-slate-400 mt-1">Ready Machinery Units</div>
-                </div>
-              </div>
+              )}
             </div>
 
             <a
