@@ -50,7 +50,7 @@ body.blueprint-mode .bp-card {
 }
 
 /* ==========================================================================
-   ARCHITECTURAL LIGHT MODE (Crisp Marble & Deep Navy — High Contrast)
+   ARCHITECTURAL LIGHT MODE (Site-Wide High Contrast — Marble & Deep Navy)
    ========================================================================== */
 body.light-mode {
   background-color: #f8fafc !important;
@@ -59,94 +59,116 @@ body.light-mode {
 
 body.light-mode .theme-section-alt {
   background-color: #eef2f7 !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
 }
 
 body.light-mode .theme-card {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
   color: #0f172a !important;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.07);
 }
 
 body.light-mode .theme-subcard {
   background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
   color: #0f172a !important;
 }
 
 body.light-mode .theme-input {
   background-color: #ffffff !important;
-  border-color: rgba(15, 23, 42, 0.2) !important;
+  border-color: rgba(15, 23, 42, 0.22) !important;
   color: #0f172a !important;
 }
 
-body.light-mode .theme-marquee {
-  background-color: #041c44 !important;
-  color: #e2e8f0 !important;
+body.light-mode .theme-input::placeholder {
+  color: #64748b !important;
 }
 
-/* Fix Gradient Headings in Light Mode (replace white-fade with deep navy -> cobalt) */
+/* Gradient Headings in Light Mode (Deep Navy -> Cobalt / Rich Bronze -> Amber) */
 body.light-mode section:not(#top) .bg-clip-text {
-  background-image: linear-gradient(90deg, #041c44 0%, #0066cc 55%, #0284c7 100%) !important;
+  background-image: linear-gradient(90deg, #041c44 0%, #005bb5 55%, #0284c7 100%) !important;
 }
 
 body.light-mode section#machinery .bg-clip-text {
-  background-image: linear-gradient(90deg, #92400e 0%, #d97706 55%, #f59e0b 100%) !important;
+  background-image: linear-gradient(90deg, #78350f 0%, #b45309 55%, #d97706 100%) !important;
 }
 
-/* Fix Text Contrast inside Light Mode Sections (keeping buttons & image badges untouched) */
+/* Global Typography Contrast inside all Light Mode Sections (outside Hero #top) */
 body.light-mode section:not(#top) h2,
 body.light-mode section:not(#top) h3,
 body.light-mode section:not(#top) h4 {
-  color: #041c44;
+  color: #041c44 !important;
 }
 
-body.light-mode section:not(#top) .text-slate-400 {
-  color: #475569 !important;
-}
-
-body.light-mode section:not(#top) .text-slate-300 {
-  color: #334155 !important;
-}
-
-body.light-mode section:not(#top) .text-sky-400,
-body.light-mode section:not(#top) .text-sky-300 {
-  color: #0369a1 !important;
-}
-
-body.light-mode section:not(#top) .text-amber-400 {
-  color: #b45309 !important;
-}
-
-/* Fix Dark Translucent Boxes & Filter Pills in Light Mode */
-body.light-mode section:not(#top) .theme-card strong.text-white,
-body.light-mode section:not(#top) .theme-card .text-white:not(button) {
+body.light-mode section:not(#top) .text-white:not(.keep-light-text):not(.photo-badge) {
   color: #0f172a !important;
 }
 
-body.light-mode section:not(#top) [class*="bg-[#050810]"] {
+body.light-mode section:not(#top) .text-slate-100:not(.photo-badge),
+body.light-mode section:not(#top) .text-slate-200:not(.photo-badge) {
+  color: #1e293b !important;
+}
+
+body.light-mode section:not(#top) .text-slate-300:not(.photo-badge) {
+  color: #334155 !important;
+}
+
+body.light-mode section:not(#top) .text-slate-400:not(.photo-badge) {
+  color: #475569 !important;
+}
+
+body.light-mode section:not(#top) .text-slate-500:not(.photo-badge) {
+  color: #64748b !important;
+}
+
+body.light-mode section:not(#top) .text-sky-200:not(.photo-badge),
+body.light-mode section:not(#top) .text-sky-300:not(.photo-badge),
+body.light-mode section:not(#top) .text-sky-400:not(.photo-badge) {
+  color: #0369a1 !important;
+}
+
+body.light-mode section:not(#top) .text-amber-300:not(.photo-badge),
+body.light-mode section:not(#top) .text-amber-400:not(.photo-badge) {
+  color: #b45309 !important;
+}
+
+body.light-mode section:not(#top) .text-emerald-200:not(.photo-badge),
+body.light-mode section:not(#top) .text-emerald-300:not(.photo-badge),
+body.light-mode section:not(#top) .text-emerald-400:not(.photo-badge) {
+  color: #047857 !important;
+}
+
+/* Surfaces, Pills, Borders & Tracks inside Light Mode Sections */
+body.light-mode section:not(#top) [class*="bg-[#050810]"]:not(.photo-badge),
+body.light-mode section:not(#top) [class*="bg-white/5"]:not(.photo-badge),
+body.light-mode section:not(#top) [class*="bg-white/[0.03]"]:not(.photo-badge),
+body.light-mode section:not(#top) [class*="bg-white/[0.04]"]:not(.photo-badge),
+body.light-mode section:not(#top) [class*="bg-white/[0.05]"]:not(.photo-badge),
+body.light-mode section:not(#top) [class*="bg-white/[0.06]"]:not(.photo-badge) {
   background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
 }
 
-body.light-mode section:not(#top) [class*="bg-white/5"],
-body.light-mode section:not(#top) [class*="bg-white/[0.03]"],
-body.light-mode section:not(#top) [class*="bg-white/[0.04]"] {
-  background-color: #f1f5f9 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
+body.light-mode section:not(#top) [class*="bg-white/10"]:not(.photo-badge) {
+  background-color: rgba(15, 23, 42, 0.12) !important;
 }
 
-body.light-mode section:not(#top) [class*="bg-white/10"] {
-  background-color: rgba(15, 23, 42, 0.1) !important;
+/* Preserve crisp dark photo overlay badges in Light Mode */
+body.light-mode .photo-badge {
+  background-color: rgba(5, 8, 16, 0.86) !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
+/* Preserve solid gradient button text colors in Light Mode */
 body.light-mode section:not(#top) button.bg-gradient-to-r.from-blue-600,
 body.light-mode section:not(#top) a.bg-gradient-to-r.from-blue-600 {
   color: #ffffff !important;
 }
 
-body.light-mode section:not(#top) button.bg-gradient-to-r.from-amber-500 {
+body.light-mode section:not(#top) button.bg-gradient-to-r.from-amber-500,
+body.light-mode section:not(#top) a.bg-gradient-to-r.from-amber-500 {
   color: #050810 !important;
 }
 
