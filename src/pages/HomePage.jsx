@@ -488,28 +488,45 @@ export default function HomePage() {
               <strong className="text-white">instant rental or outright purchase</strong>.
             </p>
 
-            <div className="flex flex-wrap justify-start gap-3.5">
-              <a
+            <div className="flex flex-wrap items-center justify-start gap-4">
+              {/* Primary Luxury Pill with Shimmer & Circular Arrow Badge */}
+              <motion.a
                 href="#machinery"
                 onClick={() => selectNavSection('machinery')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm hover:-translate-y-0.5 transition shadow-[0_10px_28px_rgba(245,158,11,0.35)]"
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                className="group relative inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] text-slate-950 font-bold text-sm overflow-hidden shadow-[0_12px_32px_rgba(234,179,8,0.32)]"
               >
-                <span>Rent or Buy Machinery</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-              <a
+                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+                <span className="relative z-10">Rent or Buy Machinery</span>
+                <span className="relative z-10 w-8 h-8 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+              </motion.a>
+
+              {/* Secondary Frosted Glass Pill */}
+              <motion.a
                 href="#projects"
                 onClick={() => selectNavSection('projects')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-semibold text-sm hover:-translate-y-0.5 transition shadow-[0_10px_28px_rgba(14,165,233,0.35)]"
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 hover:border-sky-400/70 text-white font-semibold text-sm backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all"
               >
-                Explore Landmark Projects
-              </a>
+                <span>Explore Projects</span>
+                <ArrowRight className="w-4 h-4 text-sky-400 group-hover:translate-x-1 transition-transform" />
+              </motion.a>
+
+              {/* Tertiary Editorial Link CTA */}
               <a
                 href="#contact"
                 onClick={() => selectNavSection('contact')}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:border-sky-400 transition backdrop-blur"
+                className="group inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
               >
-                Request Consultation
+                <span className="relative">
+                  Request Consultation
+                  <span className="absolute left-0 -bottom-1 h-[1.5px] w-0 group-hover:w-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-300" />
+                </span>
+                <ArrowRight className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-1 transition-transform" />
               </a>
             </div>
           </motion.div>
