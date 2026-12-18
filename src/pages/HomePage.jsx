@@ -686,8 +686,8 @@ export default function HomePage() {
               </h2>
             </div>
 
-            {/* Minimal Inline Status Switcher (Single Row) */}
-            <div className="flex flex-nowrap items-center gap-5 sm:gap-6 shrink-0 border-b border-slate-400/20">
+            {/* Minimal Inline Status Switcher (Replaces bulky stat boxes) */}
+            <div className="flex flex-wrap items-center gap-6 border-b border-slate-400/20 pb-2">
               {[
                 { id: 'All', label: 'All Projects', count: projectStats.total, dot: null },
                 { id: 'Ongoing', label: 'Ongoing', count: projectStats.ongoing, dot: 'bg-amber-400 animate-pulse' },
@@ -702,7 +702,7 @@ export default function HomePage() {
                       setProjectStatus(st.id);
                       setProjectPage(0);
                     }}
-                    className={`relative pb-3 inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                    className={`relative pb-2.5 inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
                       active ? 'text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
@@ -713,7 +713,7 @@ export default function HomePage() {
                       <motion.span
                         layoutId="projStatusUnderline"
                         transition={{ duration: 0.16 }}
-                        className="absolute left-0 right-0 bottom-0 h-[2.5px] rounded-full bg-gradient-to-r from-amber-400 to-sky-400"
+                        className="absolute left-0 right-0 -bottom-[9px] h-[2.5px] rounded-full bg-gradient-to-r from-amber-400 to-sky-400"
                       />
                     )}
                   </button>
@@ -1498,20 +1498,6 @@ export default function HomePage() {
                     <div className="font-semibold text-sm">{activeProject.structuralSystem}</div>
                   </div>
                 )}
-                <div className="space-y-3">
-                  <h4 className="font-bold text-sm">BIM Execution Milestones</h4>
-                  {(activeProject.timeline || []).map((t, i) => (
-                    <div key={i}>
-                      <div className="flex justify-between text-xs text-slate-300 mb-1">
-                        <span>{t.phase}</span>
-                        <strong className="font-mono text-sky-400">{t.pct}%</strong>
-                      </div>
-                      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-blue-600 to-sky-400" style={{ width: `${t.pct}%` }} />
-                      </div>
-                    </div>
-                  ))}
-                </div>
               </div>
               <div className="p-5 border-t border-slate-400/15">
                 <button
