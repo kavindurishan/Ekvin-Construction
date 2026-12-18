@@ -687,7 +687,7 @@ export default function HomePage() {
             </div>
 
             {/* Minimal Inline Status Switcher (Single Row) */}
-            <div className="flex flex-nowrap items-center gap-5 sm:gap-6 shrink-0 border-b border-slate-400/20 pb-2 overflow-x-auto">
+            <div className="flex flex-nowrap items-center gap-5 sm:gap-6 shrink-0 border-b border-slate-400/20 pb-2">
               {[
                 { id: 'All', label: 'All Projects', count: projectStats.total, dot: null },
                 { id: 'Ongoing', label: 'Ongoing', count: projectStats.ongoing, dot: 'bg-amber-400 animate-pulse' },
