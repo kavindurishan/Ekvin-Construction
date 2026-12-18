@@ -686,8 +686,8 @@ export default function HomePage() {
               </h2>
             </div>
 
-            {/* Minimal Inline Status Switcher (Replaces bulky stat boxes) */}
-            <div className="flex flex-wrap items-center gap-6 border-b border-slate-400/20 pb-2">
+            {/* Minimal Inline Status Switcher (Single Row) */}
+            <div className="flex flex-nowrap items-center gap-5 sm:gap-6 shrink-0 border-b border-slate-400/20 pb-2 overflow-x-auto">
               {[
                 { id: 'All', label: 'All Projects', count: projectStats.total, dot: null },
                 { id: 'Ongoing', label: 'Ongoing', count: projectStats.ongoing, dot: 'bg-amber-400 animate-pulse' },
@@ -702,7 +702,7 @@ export default function HomePage() {
                       setProjectStatus(st.id);
                       setProjectPage(0);
                     }}
-                    className={`relative pb-2.5 inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+                    className={`relative pb-2.5 inline-flex items-center gap-2 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
                       active ? 'text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
