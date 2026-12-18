@@ -289,7 +289,7 @@ export default function AdminPage() {
             <img
               src="/assets/logo/ekvin-logo.png"
               alt="Ekvin Construction"
-              className="h-12 w-auto [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_12px_rgba(56,189,248,0.45))]"
+              className="h-16 sm:h-[72px] w-auto object-contain [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))]"
             />
           </div>
 
@@ -404,7 +404,7 @@ export default function AdminPage() {
             <img
               src="/assets/logo/ekvin-logo.png"
               alt="Ekvin"
-              className="h-10 w-auto [filter:brightness(1.45)_drop-shadow(0_0_10px_rgba(56,189,248,0.4))]"
+              className="h-12 sm:h-14 w-auto object-contain [filter:brightness(1.45)_drop-shadow(0_0_12px_rgba(56,189,248,0.4))]"
             />
             <span className="hidden sm:inline font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
               ● MONGODB ATLAS CONNECTED
