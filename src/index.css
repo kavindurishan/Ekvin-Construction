@@ -169,6 +169,34 @@ body.light-mode section:not(#top) button.bg-gradient-to-r.from-amber-500 {
   animation: marqueeReverse 30s linear infinite;
 }
 
+/* 60fps GPU Engineering Orbit Animations */
+@keyframes orbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitCounterSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(-360deg); }
+}
+
+.orbit-ring-cw {
+  animation: orbitSpin 32s linear infinite;
+}
+
+.orbit-ring-ccw {
+  animation: orbitCounterSpin 22s linear infinite;
+}
+
+.orbit-item-upright {
+  animation: orbitCounterSpin 32s linear infinite;
+}
+
+.orbit-pause:hover .orbit-ring-cw,
+.orbit-pause:hover .orbit-item-upright {
+  animation-play-state: paused;
+}
+
 /* Radar Pulse */
 @keyframes radarPing {
   0% { transform: scale(0.8); opacity: 0.9; }
