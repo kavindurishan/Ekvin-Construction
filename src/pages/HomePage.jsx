@@ -10,7 +10,12 @@ import {
   MapPin,
   Phone,
   Mail,
-  Trash2
+  Trash2,
+  ShieldCheck,
+  MessageCircle,
+  Facebook,
+  Linkedin,
+  Instagram
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
@@ -20,6 +25,15 @@ import RadarMap from '../components/RadarMap';
 
 const EXCHANGE_USD = 300;
 const CATEGORIES = ['All', 'Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'];
+const NAV_ITEMS = [
+  { id: 'top', label: 'Home' },
+  { id: 'engineering', label: 'Engineering' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'machinery', label: 'Rent & Buy Fleet' },
+  { id: 'estimator', label: 'Cost Estimator' },
+  { id: 'footprint', label: 'Footprint' },
+  { id: 'contact', label: 'Contact' }
+];
 
 export default function HomePage() {
   const [projects, setProjects] = useState([]);
@@ -30,6 +44,7 @@ export default function HomePage() {
   const [coords, setCoords] = useState({ x: 0, y: 0 });
   const [elevation, setElevation] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState('top');
   const [mobileMenu, setMobileMenu] = useState(false);
 
   // Filters & Modes
@@ -142,6 +157,17 @@ export default function HomePage() {
       setScrolled(sy > 35);
       const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       setElevation(Math.round(Math.min(1, Math.max(0, sy / maxS)) * 142));
+
+      // Scroll-spy for active navbar section
+      const offset = sy + 160;
+      let current = 'top';
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= offset) {
+          current = item.id;
+        }
+      }
+      setActiveSection(current);
     };
     const onMouse = (e) => setCoords({ x: Math.round(e.clientX * 12), y: Math.round((e.clientY + window.scrollY) * 12) });
     const onKey = (e) => {
@@ -317,13 +343,36 @@ export default function HomePage() {
             />
           </a>
 
-          <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
-            <a href="#engineering" className="hover:text-white transition whitespace-nowrap">Engineering</a>
-            <a href="#projects" className="hover:text-white transition whitespace-nowrap">Projects</a>
-            <a href="#machinery" className="hover:text-white transition whitespace-nowrap">Rent &amp; Buy Fleet</a>
-            <a href="#estimator" className="hover:text-white transition whitespace-nowrap">Cost Estimator</a>
-            <a href="#footprint" className="hover:text-white transition whitespace-nowrap">Footprint</a>
-            <a href="#contact" className="hover:text-white transition whitespace-nowrap">Contact</a>
+          <nav className="hidden lg:flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/55 border border-slate-400/15 backdrop-blur-md">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={() => setActiveSection(item.id)}
+                  className={`relative px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                    isActive ? 'text-white' : 'text-slate-300 hover:text-white'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNavPill"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute inset-0 rounded-xl bg-sky-500/20 border border-sky-400/50 shadow-[0_0_18px_rgba(14,165,233,0.28)]"
+                    />
+                  )}
+                  <span className="relative z-10">{item.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeNavUnderline"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      className="absolute bottom-0.5 left-3 right-3 h-[2px] rounded-full bg-gradient-to-r from-sky-400 to-amber-400"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
@@ -390,11 +439,26 @@ export default function HomePage() {
               exit={{ opacity: 0, y: -10 }}
               className="lg:hidden bg-[#050810]/95 backdrop-blur-xl border-b border-sky-400/30 px-6 py-5 flex flex-col gap-3.5 text-sm font-medium"
             >
-              {['engineering', 'projects', 'machinery', 'estimator', 'footprint', 'contact'].map((id) => (
-                <a key={id} href={`#${id}`} onClick={() => setMobileMenu(false)} className="capitalize text-slate-200 hover:text-sky-400">
-                  {id}
-                </a>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => {
+                      setActiveSection(item.id);
+                      setMobileMenu(false);
+                    }}
+                    className={`px-3.5 py-2 rounded-xl transition ${
+                      isActive
+                        ? 'bg-sky-500/20 border border-sky-400/50 text-sky-300 font-semibold'
+                        : 'text-slate-200 hover:text-sky-400'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                );
+              })}
             </motion.div>
           )}
         </AnimatePresence>
@@ -969,30 +1033,203 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-400/15 bg-[#03060c] py-14">
-        <div className="mx-auto w-[min(1360px,92vw)] flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div>
-            <img
-              src="/assets/logo/ekvin-logo.png"
-              alt="Ekvin Construction"
-              className="no-blueprint h-16 sm:h-[72px] w-auto mb-3 [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))]"
-            />
-            <p className="text-sm text-slate-400 max-w-sm">
-              Next-generation construction engineering, landmark architecture &amp; heavy machinery rental and sales.
-            </p>
+      {/* ====================================================================
+          EXECUTIVE 5-COLUMN FOOTER (MATCHING REFERENCE ARCHITECTURE)
+          ==================================================================== */}
+      <footer className="relative border-t border-slate-400/15 bg-[#04070e] pt-16 pb-10 overflow-hidden">
+        {/* Subtle Ambient Glow */}
+        <div className="pointer-events-none absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-amber-500/[0.06] blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-sky-500/[0.06] blur-3xl" />
+
+        <div className="relative mx-auto w-[min(1360px,92vw)]">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14">
+            {/* Column 1: Brand & Credentials */}
+            <div className="lg:col-span-3 space-y-4">
+              <a href="#top" className="inline-block">
+                <img
+                  src="/assets/logo/ekvin-logo.png"
+                  alt="Ekvin Construction"
+                  className="no-blueprint h-16 sm:h-[72px] w-auto object-contain [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))]"
+                />
+              </a>
+
+              <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-widest text-amber-400 uppercase">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                CIVIL INFRASTRUCTURE &amp; FLEET
+              </div>
+
+              <p className="text-sm text-slate-400 leading-relaxed">
+                Premier civil engineering, landmark commercial architecture, and heavy machinery rental &amp; sales contractor across Sri Lanka.
+              </p>
+
+              <div className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-500/[0.06] border border-amber-400/35 text-amber-300">
+                <ShieldCheck className="w-5 h-5 shrink-0 text-amber-400" />
+                <div className="font-mono text-[10px] leading-tight font-bold tracking-wider uppercase">
+                  CIDA REGISTERED<br />CONTRACTOR (GRADE CS2)
+                </div>
+              </div>
+
+              <div className="font-mono text-[11px] text-slate-500 leading-relaxed">
+                CIDA Reg No: CS2-8840 · ISO 9001:2015<br />
+                Colombo, Sri Lanka · Est. 2015
+              </div>
+            </div>
+
+            {/* Column 2: Landmark Projects (Dynamic from MongoDB) */}
+            <div className="lg:col-span-2">
+              <h4 className="font-mono text-xs font-bold tracking-widest text-amber-400 uppercase mb-5">
+                LANDMARK PROJECTS
+              </h4>
+              <ul className="space-y-3 text-sm text-slate-400">
+                {projects.slice(0, 6).map((p) => (
+                  <li key={p._id}>
+                    <button
+                      type="button"
+                      onClick={() => setActiveProject(p)}
+                      className="text-left hover:text-white transition-colors"
+                    >
+                      {p.title}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Column 3: Quick Navigation */}
+            <div className="lg:col-span-2">
+              <h4 className="font-mono text-xs font-bold tracking-widest text-amber-400 uppercase mb-5">
+                QUICK NAVIGATION
+              </h4>
+              <ul className="space-y-3 text-sm text-slate-400">
+                <li><a href="#top" onClick={() => setActiveSection('top')} className="hover:text-white transition">Home Overview</a></li>
+                <li><a href="#engineering" onClick={() => setActiveSection('engineering')} className="hover:text-white transition">X-Ray BIM Engineering</a></li>
+                <li><a href="#machinery" onClick={() => setActiveSection('machinery')} className="hover:text-white transition">Machinery Fleet (Rent &amp; Sale)</a></li>
+                <li><a href="#projects" onClick={() => setActiveSection('projects')} className="hover:text-white transition">Landmark Projects</a></li>
+                <li><a href="#estimator" onClick={() => setActiveSection('estimator')} className="hover:text-white transition">Smart Cost Estimator</a></li>
+                <li><a href="#contact" onClick={() => setActiveSection('contact')} className="hover:text-white transition">Contact &amp; Tender Desk</a></li>
+              </ul>
+            </div>
+
+            {/* Column 4: Connect With Us */}
+            <div className="lg:col-span-2">
+              <h4 className="font-mono text-xs font-bold tracking-widest text-amber-400 uppercase mb-5">
+                CONNECT WITH US
+              </h4>
+              <p className="text-sm text-slate-400 leading-relaxed mb-5">
+                Follow Ekvin Construction on official networks for live site telemetry, machinery fleet additions &amp; tender notices.
+              </p>
+              <div className="flex items-center gap-2.5">
+                <a
+                  href="#contact"
+                  aria-label="Facebook"
+                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-sky-400 hover:text-sky-400 transition"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+                <button
+                  type="button"
+                  onClick={openWhatsApp}
+                  aria-label="WhatsApp"
+                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-emerald-400 hover:text-emerald-400 transition"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                </button>
+                <a
+                  href="#contact"
+                  aria-label="LinkedIn"
+                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-sky-400 hover:text-sky-400 transition"
+                >
+                  <Linkedin className="w-4 h-4" />
+                </a>
+                <a
+                  href="#contact"
+                  aria-label="Instagram"
+                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-amber-400 hover:text-amber-400 transition"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
+
+            {/* Column 5: 24/7 Operations Desk Cards */}
+            <div className="lg:col-span-3">
+              <h4 className="font-mono text-xs font-bold tracking-widest text-amber-400 uppercase mb-4">
+                24/7 OPERATIONS DESK
+              </h4>
+              <p className="text-xs text-slate-400 leading-relaxed mb-4">
+                Assisting commercial tenders, civil site consultants &amp; heavy plant dispatch islandwide.
+              </p>
+
+              <div className="space-y-2.5">
+                <a
+                  href="tel:+94112458890"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-amber-400/50 transition"
+                >
+                  <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
+                    <Phone className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">GENERAL HOTLINE</div>
+                    <div className="font-mono text-xs font-bold text-amber-400">+94 11 245 8890</div>
+                  </div>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={openWhatsApp}
+                  className="w-full text-left flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-emerald-400/50 transition"
+                >
+                  <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0 text-emerald-400">
+                    <MessageCircle className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">WHATSAPP DISPATCH DESK</div>
+                    <div className="font-mono text-xs font-bold text-emerald-400">+94 77 890 4422</div>
+                  </div>
+                </button>
+
+                <a
+                  href="mailto:projects@ekvinconstruction.lk"
+                  className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-sky-400/50 transition"
+                >
+                  <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
+                    <Mail className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">TENDER &amp; CORPORATE EMAIL</div>
+                    <div className="font-mono text-xs text-slate-200 truncate">projects@ekvinconstruction.lk</div>
+                  </div>
+                </a>
+
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15">
+                  <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">HEAD OFFICE &amp; PLANT YARD</div>
+                    <div className="text-xs text-slate-300 leading-snug">No. 420, Galle Road, Colombo 03, Sri Lanka</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-6 text-sm text-slate-400">
-            <a href="#engineering" className="hover:text-sky-400">Engineering</a>
-            <a href="#projects" className="hover:text-sky-400">Projects</a>
-            <a href="#machinery" className="hover:text-sky-400">Machinery</a>
-            <a href="#estimator" className="hover:text-sky-400">Estimator</a>
-            <a href="#contact" className="hover:text-sky-400">Contact</a>
+
+          {/* Policy Strip */}
+          <div className="py-5 border-t border-slate-400/15 flex flex-wrap items-center gap-x-7 gap-y-2 text-xs font-medium text-slate-300">
+            <a href="#contact" className="hover:text-amber-400 transition">Terms of Contracting</a>
+            <a href="#machinery" className="hover:text-amber-400 transition">Machinery Hire Policy</a>
+            <a href="#engineering" className="hover:text-amber-400 transition">Quality &amp; Safety (HSE) Policy</a>
+            <a href="#contact" className="hover:text-amber-400 transition">Privacy Policy</a>
+            <a href="#contact" className="hover:text-amber-400 transition">Tender Guidelines</a>
           </div>
-        </div>
-        <div className="mx-auto w-[min(1360px,92vw)] mt-8 pt-6 border-t border-slate-400/10 flex flex-wrap justify-between text-xs text-slate-500">
-          <span>© 2026 EKVIN CONSTRUCTION (PVT) LTD. All Rights Reserved.</span>
-          <span className="font-mono text-sky-400">REACT · FRAMER MOTION · MONGODB ATLAS</span>
+
+          {/* Bottom Copyright */}
+          <div className="pt-5 border-t border-slate-400/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
+            <span>© 2026 Ekvin Construction (Pvt) Ltd. All Rights Reserved.</span>
+            <span className="font-mono text-[11px] text-slate-400">
+              Engineered for <span className="text-sky-400 font-semibold">Ekvin Construction</span> · Sri Lanka
+            </span>
+          </div>
         </div>
       </footer>
 
