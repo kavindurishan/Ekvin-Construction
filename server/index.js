@@ -27,8 +27,21 @@ app.use('/uploads', express.static(UPLOADS_DIR));
 
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'ekvin-dev-secret-2026';
-const ADMIN_USER = process.env.ADMIN_USER || 'admin';
-const ADMIN_PASS = process.env.ADMIN_PASS || 'ekvin2026';
+const ADMIN_PIN = String(process.env.ADMIN_PIN || '202600');
+
+// Real-time Server-Sent Events (SSE) clients
+const sseClients = new Set();
+
+function broadcastUpdate(type) {
+  const payload = `data: ${JSON.stringify({ type, ts: Date.now() })}\n\n`;
+  for (const res of sseClients) {
+    try {
+      res.write(payload);
+    } catch {
+      sseClients.delete(res);
+    }
+  }
+}
 
 // Multer image upload config
 const storage = multer.diskStorage({
@@ -55,8 +68,31 @@ function requireAdmin(req, res, next) {
 }
 
 // ============================================================================
-// HEALTH & AUTH
+// REAL-TIME SSE STREAM, HEALTH & PIN AUTH
 // ============================================================================
+app.get('/api/events', (req, res) => {
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders?.();
+  res.write(`data: ${JSON.stringify({ type: 'connected', ts: Date.now() })}\n\n`);
+
+  sseClients.add(res);
+  const keepAlive = setInterval(() => {
+    try {
+      res.write(': ping\n\n');
+    } catch {
+      clearInterval(keepAlive);
+      sseClients.delete(res);
+    }
+  }, 25000);
+
+  req.on('close', () => {
+    clearInterval(keepAlive);
+    sseClients.delete(res);
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   res.json({
     ok: true,
@@ -65,12 +101,12 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.post('/api/auth/login', (req, res) => {
-  const { username, password } = req.body || {};
-  if (username === ADMIN_USER && password === ADMIN_PASS) {
-    const token = jwt.sign({ username, role: 'admin' }, JWT_SECRET, { expiresIn: '24h' });
-    return res.json({ token, username });
+  const { pin } = req.body || {};
+  if (String(pin || '').trim() === ADMIN_PIN) {
+    const token = jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '24h' });
+    return res.json({ token });
   }
-  return res.status(401).json({ error: 'Invalid admin username or password' });
+  return res.status(401).json({ error: 'Invalid Security PIN' });
 });
 
 // ============================================================================
@@ -96,6 +132,7 @@ app.get('/api/projects', async (_req, res) => {
 app.post('/api/projects', requireAdmin, async (req, res) => {
   try {
     const created = await Project.create(req.body);
+    broadcastUpdate('projects');
     res.status(201).json(created);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -106,6 +143,7 @@ app.put('/api/projects/:id', requireAdmin, async (req, res) => {
   try {
     const updated = await Project.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ error: 'Project not found' });
+    broadcastUpdate('projects');
     res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -116,6 +154,7 @@ app.delete('/api/projects/:id', requireAdmin, async (req, res) => {
   try {
     const deleted = await Project.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Project not found' });
+    broadcastUpdate('projects');
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -137,6 +176,7 @@ app.get('/api/machinery', async (_req, res) => {
 app.post('/api/machinery', requireAdmin, async (req, res) => {
   try {
     const created = await Machinery.create(req.body);
+    broadcastUpdate('machinery');
     res.status(201).json(created);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -147,6 +187,7 @@ app.put('/api/machinery/:id', requireAdmin, async (req, res) => {
   try {
     const updated = await Machinery.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!updated) return res.status(404).json({ error: 'Machinery not found' });
+    broadcastUpdate('machinery');
     res.json(updated);
   } catch (err) {
     res.status(400).json({ error: err.message });
@@ -157,6 +198,7 @@ app.delete('/api/machinery/:id', requireAdmin, async (req, res) => {
   try {
     const deleted = await Machinery.findByIdAndDelete(req.params.id);
     if (!deleted) return res.status(404).json({ error: 'Machinery not found' });
+    broadcastUpdate('machinery');
     res.json({ ok: true });
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -169,6 +211,7 @@ app.delete('/api/machinery/:id', requireAdmin, async (req, res) => {
 app.post('/api/inquiries', async (req, res) => {
   try {
     const created = await Inquiry.create(req.body);
+    broadcastUpdate('inquiries');
     res.status(201).json(created);
   } catch (err) {
     res.status(400).json({ error: err.message });
