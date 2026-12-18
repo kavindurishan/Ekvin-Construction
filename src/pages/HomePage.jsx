@@ -831,8 +831,8 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* Sri Lanka Radar Map */}
-      <RadarMap />
+      {/* Real Interactive Sri Lanka Map */}
+      <RadarMap isLight={isLight} />
 
       {/* ====================================================================
           CONTACT & DIRECT DISPATCH (SAVES TO MONGODB)
@@ -859,8 +859,8 @@ export default function HomePage() {
                 <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
                   <MapPin className="w-5 h-5 text-sky-400 shrink-0" />
                   <div>
-                    <strong className="block text-white">Head Office &amp; Equipment Yard</strong>
-                    <span className="text-slate-400">No. 420, Galle Road, Colombo 03, Sri Lanka</span>
+                    <strong className="block text-white">Head Office &amp; Main Plant Yard</strong>
+                    <span className="text-slate-400">Badalkumbura, Monaragala District, Sri Lanka</span>
                   </div>
                 </div>
                 <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
@@ -1009,7 +1009,7 @@ export default function HomePage() {
 
               <div className="font-mono text-[11px] text-slate-500 leading-relaxed">
                 CIDA Reg No: CS2-8840 · ISO 9001:2015<br />
-                Colombo, Sri Lanka · Est. 2015
+                Badalkumbura, Sri Lanka · Est. 2015
               </div>
             </div>
 
@@ -1145,7 +1145,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">HEAD OFFICE &amp; PLANT YARD</div>
-                    <div className="text-xs text-slate-300 leading-snug">No. 420, Galle Road, Colombo 03, Sri Lanka</div>
+                    <div className="text-xs text-slate-300 leading-snug">Badalkumbura, Monaragala District, Sri Lanka</div>
                   </div>
                 </div>
               </div>
