@@ -57,8 +57,7 @@ try {
         $extra = $changedFiles.Count - 3
         $preview = "$preview (+$extra more)"
     }
-    $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    $commitMsg = "Auto-sync: $preview ($timestamp)"
+    $commitMsg = "Update: $preview"
 
     git add -A *>> $LogFile
     git commit -m $commitMsg *>> $LogFile
