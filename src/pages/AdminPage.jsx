@@ -286,10 +286,13 @@ export default function AdminPage() {
           className="w-full max-w-sm p-8 rounded-3xl bg-[#0b1120] border border-sky-400/30 shadow-[0_30px_80px_rgba(0,0,0,0.7)]"
         >
           <div className="flex justify-center mb-5">
-            <img
-              src="/assets/logo/ekvin-logo.png"
+            <motion.img
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              whileHover={{ scale: 1.06 }}
+              src="/assets/logo/ekvin-logo-light.png"
               alt="Ekvin Construction"
-              className="h-16 sm:h-[72px] w-auto object-contain [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))]"
+              className="ekvin-logo-animated h-20 sm:h-24 w-auto object-contain"
             />
           </div>
 
@@ -401,10 +404,11 @@ export default function AdminPage() {
       <header className="sticky top-0 z-40 bg-[#090f1d]/90 backdrop-blur-xl border-b border-slate-400/15">
         <div className="mx-auto w-[min(1360px,94vw)] h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <img
-              src="/assets/logo/ekvin-logo.png"
+            <motion.img
+              whileHover={{ scale: 1.06 }}
+              src="/assets/logo/ekvin-logo-light.png"
               alt="Ekvin"
-              className="h-12 sm:h-14 w-auto object-contain [filter:brightness(1.45)_drop-shadow(0_0_12px_rgba(56,189,248,0.4))]"
+              className="ekvin-logo-animated h-14 sm:h-16 w-auto object-contain"
             />
             <span className="hidden sm:inline font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
               ● MONGODB ATLAS CONNECTED
