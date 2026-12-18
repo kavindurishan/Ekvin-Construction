@@ -75,6 +75,7 @@ export default function HomePage() {
 
   // Interactive Drawers / Modals
   const [activeProject, setActiveProject] = useState(null);
+  const [drawerImgIdx, setDrawerImgIdx] = useState(0);
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [cart, setCart] = useState([]);
@@ -107,6 +108,11 @@ export default function HomePage() {
     }
     return `${prefix}${Math.round(val).toLocaleString('en-US')}`;
   }
+
+  // Reset gallery index whenever a different project is opened
+  useEffect(() => {
+    setDrawerImgIdx(0);
+  }, [activeProject?._id]);
 
   // Live data loader from MongoDB
   const fetchLiveData = useCallback(async (silent = false) => {
@@ -1440,84 +1446,239 @@ export default function HomePage() {
       {/* ====================================================================
           MODALS & DRAWERS
           ==================================================================== */}
-      {/* 1. Project BIM Case Study Drawer */}
+      {/* 1. Modern Project Case Study Drawer (Theme-Aware + Multi-Photo Carousel + No Scrollbar) */}
       <AnimatePresence>
-        {activeProject && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setActiveProject(null)}
-              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm"
-            />
-            <motion.aside
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed top-0 right-0 bottom-0 z-[80] w-[min(560px,96vw)] bg-[#080e1c] border-l border-sky-400/40 flex flex-col"
-            >
-              <div className="p-5 border-b border-slate-400/15 flex items-center justify-between">
-                <div>
-                  <div className="font-mono text-[11px] text-sky-400 uppercase">
-                    {activeProject.category} · {activeProject.status} ({activeProject.year})
-                  </div>
-                  <h3 className="text-xl font-bold">{activeProject.title}</h3>
-                </div>
-                <button onClick={() => setActiveProject(null)} className="p-2 rounded-lg bg-white/5 hover:bg-rose-500/20">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <div className="p-6 overflow-y-auto flex-1 space-y-5">
-                <img src={activeProject.image} alt={activeProject.title} className="w-full aspect-[16/10] object-cover rounded-2xl border border-slate-400/15" />
-                <p className="text-sm text-slate-300">{activeProject.summary}</p>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Location</span>
-                    <strong>{activeProject.location}</strong>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Year</span>
-                    <strong className="text-amber-400">{activeProject.year}</strong>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Status</span>
-                    <strong className={activeProject.status === 'Ongoing' ? 'text-amber-400' : 'text-emerald-400'}>
-                      {activeProject.status}
-                    </strong>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Scale / Scope</span>
-                    <strong className="text-sky-400">{activeProject.area || activeProject.duration || activeProject.category}</strong>
-                  </div>
-                </div>
-                {activeProject.structuralSystem && (
-                  <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-400/30">
-                    <div className="font-mono text-[10px] text-sky-400 mb-1">STRUCTURAL SYSTEM</div>
-                    <div className="font-semibold text-sm">{activeProject.structuralSystem}</div>
-                  </div>
-                )}
-              </div>
-              <div className="p-5 border-t border-slate-400/15">
-                <button
-                  onClick={() => {
-                    setContact((c) => ({
-                      ...c,
-                      type: 'Construction Project',
-                      message: `Hi Ekvin team, I'm interested in a project similar to "${activeProject.title}" (${activeProject.category}).`
-                    }));
-                    setActiveProject(null);
-                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm"
+        {activeProject && (() => {
+          const galleryImages = Array.from(
+            new Set([activeProject.image, ...(activeProject.gallery || [])].filter(Boolean))
+          );
+          const safeImgIdx = Math.min(drawerImgIdx, Math.max(0, galleryImages.length - 1));
+          const hasMultiple = galleryImages.length > 1;
+          const isOngoing = activeProject.status === 'Ongoing';
+
+          return (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setActiveProject(null)}
+                className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md"
+              />
+              <motion.aside
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ type: 'spring', damping: 28, stiffness: 260 }}
+                className={`fixed top-0 right-0 bottom-0 z-[80] w-[min(580px,96vw)] border-l flex flex-col shadow-2xl ${
+                  isLight
+                    ? 'bg-white text-slate-900 border-slate-200'
+                    : 'bg-[#070d1b] text-white border-sky-400/35'
+                }`}
+              >
+                {/* Header */}
+                <div
+                  className={`px-6 py-5 border-b flex items-start justify-between gap-4 ${
+                    isLight ? 'border-slate-200' : 'border-slate-400/15'
+                  }`}
                 >
-                  Request Similar Build &amp; BOQ
-                </button>
-              </div>
-            </motion.aside>
-          </>
-        )}
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-wider uppercase mb-1">
+                      <span className={isLight ? 'text-sky-700' : 'text-sky-400'}>{activeProject.category}</span>
+                      <span className="text-slate-400">·</span>
+                      <span className={isOngoing ? (isLight ? 'text-amber-700' : 'text-amber-400') : (isLight ? 'text-emerald-700' : 'text-emerald-400')}>
+                        {activeProject.status} ({activeProject.year})
+                      </span>
+                    </div>
+                    <h3 className={`text-xl sm:text-2xl font-extrabold leading-snug ${isLight ? 'text-[#041c44]' : 'text-white'}`}>
+                      {activeProject.title}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(null)}
+                    aria-label="Close project details"
+                    className={`shrink-0 p-2 rounded-xl border transition ${
+                      isLight
+                        ? 'bg-slate-100 border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
+                        : 'bg-white/5 border-white/15 text-slate-200 hover:bg-rose-500/20 hover:border-rose-400/40'
+                    }`}
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
+
+                {/* Scrollable Body (Hidden Scrollbar) */}
+                <div className="no-scrollbar p-6 overflow-y-auto flex-1 space-y-5">
+                  {/* Multi-Image Carousel */}
+                  <div className="space-y-3">
+                    <div
+                      className={`relative aspect-[16/10] rounded-2xl overflow-hidden border group ${
+                        isLight ? 'border-slate-200 bg-slate-100' : 'border-white/15 bg-[#04070e]'
+                      }`}
+                    >
+                      <AnimatePresence mode="wait">
+                        <motion.img
+                          key={galleryImages[safeImgIdx]}
+                          src={galleryImages[safeImgIdx]}
+                          alt={`${activeProject.title} photo ${safeImgIdx + 1}`}
+                          initial={{ opacity: 0, scale: 1.04 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                          className="w-full h-full object-cover"
+                        />
+                      </AnimatePresence>
+
+                      {hasMultiple && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDrawerImgIdx((i) => (i - 1 + galleryImages.length) % galleryImages.length)
+                            }
+                            aria-label="Previous image"
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#050810]/75 backdrop-blur border border-white/25 text-white flex items-center justify-center hover:bg-[#050810] transition shadow-lg"
+                          >
+                            <ChevronLeft className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDrawerImgIdx((i) => (i + 1) % galleryImages.length)}
+                            aria-label="Next image"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#050810]/75 backdrop-blur border border-white/25 text-white flex items-center justify-center hover:bg-[#050810] transition shadow-lg"
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </button>
+                          <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-[#050810]/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold text-white">
+                            {safeImgIdx + 1} / {galleryImages.length}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    {/* Clickable Thumbnail Strip */}
+                    {hasMultiple && (
+                      <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        {galleryImages.map((imgUrl, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            onClick={() => setDrawerImgIdx(idx)}
+                            className={`relative shrink-0 w-20 aspect-[16/10] rounded-xl overflow-hidden border-2 transition-all ${
+                              idx === safeImgIdx
+                                ? 'border-amber-400 scale-[1.03] shadow-md'
+                                : isLight
+                                  ? 'border-slate-200 opacity-70 hover:opacity-100'
+                                  : 'border-white/10 opacity-60 hover:opacity-100'
+                            }`}
+                          >
+                            <img src={imgUrl} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Description */}
+                  <p className={`text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {activeProject.summary}
+                  </p>
+
+                  {/* Modern Key Specs Grid */}
+                  <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div
+                      className={`p-4 rounded-2xl border ${
+                        isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <span className={`font-mono text-[10px] uppercase tracking-wider block mb-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                        Location
+                      </span>
+                      <strong className={isLight ? 'text-slate-900' : 'text-white'}>{activeProject.location}</strong>
+                    </div>
+
+                    <div
+                      className={`p-4 rounded-2xl border ${
+                        isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <span className={`font-mono text-[10px] uppercase tracking-wider block mb-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                        Year
+                      </span>
+                      <strong className={isLight ? 'text-amber-700' : 'text-amber-400'}>{activeProject.year}</strong>
+                    </div>
+
+                    <div
+                      className={`p-4 rounded-2xl border ${
+                        isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <span className={`font-mono text-[10px] uppercase tracking-wider block mb-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                        Status
+                      </span>
+                      <strong className={isOngoing ? (isLight ? 'text-amber-700' : 'text-amber-400') : (isLight ? 'text-emerald-700' : 'text-emerald-400')}>
+                        {activeProject.status}
+                      </strong>
+                    </div>
+
+                    <div
+                      className={`p-4 rounded-2xl border ${
+                        isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <span className={`font-mono text-[10px] uppercase tracking-wider block mb-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                        Scale / Scope
+                      </span>
+                      <strong className={isLight ? 'text-sky-700' : 'text-sky-400'}>
+                        {activeProject.area || activeProject.duration || activeProject.category}
+                      </strong>
+                    </div>
+                  </div>
+
+                  {/* Structural System Highlight */}
+                  {activeProject.structuralSystem && (
+                    <div
+                      className={`p-4 rounded-2xl border ${
+                        isLight
+                          ? 'bg-sky-50 border-sky-200'
+                          : 'bg-sky-500/10 border-sky-400/30'
+                      }`}
+                    >
+                      <div className={`font-mono text-[10px] font-bold tracking-wider uppercase mb-1 ${isLight ? 'text-sky-700' : 'text-sky-400'}`}>
+                        STRUCTURAL SYSTEM
+                      </div>
+                      <div className={`font-semibold text-sm ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                        {activeProject.structuralSystem}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Sticky Footer CTA */}
+                <div className={`p-5 border-t ${isLight ? 'border-slate-200 bg-slate-50/80' : 'border-slate-400/15 bg-[#050810]/70'}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setContact((c) => ({
+                        ...c,
+                        type: 'Construction Project',
+                        message: `Hi Ekvin team, I'm interested in a project similar to "${activeProject.title}" (${activeProject.category}).`
+                      }));
+                      setActiveProject(null);
+                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="group relative w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] text-slate-950 font-bold text-sm overflow-hidden shadow-[0_10px_28px_rgba(234,179,8,0.3)] flex items-center justify-center gap-2"
+                  >
+                    <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+                    <span className="relative z-10">Request Similar Build &amp; BOQ</span>
+                    <ArrowRight className="relative z-10 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+              </motion.aside>
+            </>
+          );
+        })()}
       </AnimatePresence>
 
       {/* 2. Fleet Quote Cart Drawer */}
