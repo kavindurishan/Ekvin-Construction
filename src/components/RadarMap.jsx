@@ -9,8 +9,8 @@ const REGIONS = [
     short: 'Badalkumbura (HQ)',
     badge: 'MAIN PLANT YARD & HQ',
     coords: '6.8939° N, 81.2519° E',
-    x: 64.5,
-    y: 65.5,
+    x: 63.5,
+    y: 65,
     labelPos: 'top',
     isHQ: true,
     activeProjects: 18,
@@ -24,8 +24,8 @@ const REGIONS = [
     short: 'Badulla',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.9934° N, 81.0550° E',
-    x: 57.5,
-    y: 61.5,
+    x: 53.5,
+    y: 57.5,
     labelPos: 'left',
     isHQ: false,
     activeProjects: 11,
@@ -39,9 +39,9 @@ const REGIONS = [
     short: 'Monaragala',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.8728° N, 81.3507° E',
-    x: 70,
-    y: 66.5,
-    labelPos: 'right',
+    x: 71.5,
+    y: 68,
+    labelPos: 'bottom-right',
     isHQ: false,
     activeProjects: 14,
     fleetUnits: 22,
@@ -54,9 +54,9 @@ const REGIONS = [
     short: 'Siyambalanduwa',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.9061° N, 81.5514° E',
-    x: 77,
-    y: 63.5,
-    labelPos: 'top-right',
+    x: 78,
+    y: 60.5,
+    labelPos: 'top',
     isHQ: false,
     activeProjects: 7,
     fleetUnits: 12,
@@ -69,8 +69,8 @@ const REGIONS = [
     short: 'Wellawaya',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.7369° N, 81.1028° E',
-    x: 59,
-    y: 70.5,
+    x: 56,
+    y: 72,
     labelPos: 'left',
     isHQ: false,
     activeProjects: 9,
@@ -84,8 +84,8 @@ const REGIONS = [
     short: 'Kataragama',
     badge: 'ACTIVE PROJECT ZONE',
     coords: '6.4135° N, 81.3346° E',
-    x: 68,
-    y: 77,
+    x: 67.5,
+    y: 79.5,
     labelPos: 'bottom',
     isHQ: false,
     activeProjects: 8,
@@ -144,7 +144,8 @@ export default function RadarMap() {
             <button
               type="button"
               onClick={() => setZoomed((z) => !z)}
-              className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#050810]/85 backdrop-blur border border-sky-400/45 text-xs font-mono text-sky-300 hover:bg-sky-500/20 transition shadow-lg"
+              style={{ backgroundColor: 'rgba(5, 8, 16, 0.88)', color: '#7dd3fc' }}
+              className="absolute top-4 right-4 z-30 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl backdrop-blur border border-sky-400/50 text-xs font-mono hover:brightness-125 transition shadow-lg"
             >
               {zoomed ? (
                 <>
@@ -158,7 +159,10 @@ export default function RadarMap() {
             </button>
 
             {/* Legend Badge */}
-            <div className="absolute top-4 left-4 z-30 px-3 py-1.5 rounded-xl bg-[#050810]/80 backdrop-blur border border-amber-400/40 font-mono text-[10px] text-amber-300 flex items-center gap-2">
+            <div
+              style={{ backgroundColor: 'rgba(5, 8, 16, 0.85)', color: '#fcd34d' }}
+              className="absolute top-4 left-4 z-30 px-3 py-1.5 rounded-xl backdrop-blur border border-amber-400/45 font-mono text-[10px] flex items-center gap-2"
+            >
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
               3D RELIEF · SRI LANKA
             </div>
@@ -210,14 +214,18 @@ export default function RadarMap() {
                 const isActive = r.id === activeId;
                 const labelOffset =
                   r.labelPos === 'left'
-                    ? 'right-full mr-2 top-1/2 -translate-y-1/2'
-                    : r.labelPos === 'right'
-                      ? 'left-full ml-2 top-1/2 -translate-y-1/2'
-                      : r.labelPos === 'top-right'
-                        ? 'left-full ml-1.5 -top-5'
-                        : r.labelPos === 'bottom'
-                          ? 'top-full mt-2 left-1/2 -translate-x-1/2'
-                          : 'bottom-full mb-2 left-1/2 -translate-x-1/2';
+                    ? 'right-full mr-2.5 top-1/2 -translate-y-1/2'
+                    : r.labelPos === 'bottom-right'
+                      ? 'top-full mt-2 left-0'
+                      : r.labelPos === 'bottom'
+                        ? 'top-full mt-2.5 left-1/2 -translate-x-1/2'
+                        : 'bottom-full mb-2.5 left-1/2 -translate-x-1/2';
+
+                const tagStyle = r.isHQ
+                  ? { background: 'linear-gradient(90deg, #f59e0b, #facc15)', color: '#050810', border: '1px solid #fef08a' }
+                  : isActive
+                    ? { backgroundColor: '#38bdf8', color: '#050810', border: '1px solid #bae6fd' }
+                    : { backgroundColor: 'rgba(5, 8, 16, 0.92)', color: '#f8fafc', border: '1px solid rgba(56, 189, 248, 0.55)' };
 
                 return (
                   <button
@@ -249,14 +257,11 @@ export default function RadarMap() {
                       {r.isHQ && <Star className="w-2.5 h-2.5 text-slate-950 fill-slate-950" />}
                     </span>
 
-                    {/* Floating Tag */}
+                    {/* Floating Tag (always high-contrast in both Dark & Light mode) */}
                     <span
-                      className={`pointer-events-none absolute ${labelOffset} whitespace-nowrap px-2 py-0.5 rounded-md font-mono text-[9px] font-bold tracking-wide shadow-lg transition-all ${
-                        r.isHQ
-                          ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950'
-                          : isActive
-                            ? 'bg-sky-400 text-slate-950 scale-105'
-                            : 'bg-[#050810]/90 text-slate-100 border border-sky-400/45'
+                      style={tagStyle}
+                      className={`pointer-events-none absolute ${labelOffset} whitespace-nowrap px-2.5 py-0.5 rounded-md font-mono text-[10px] font-bold tracking-wide shadow-xl transition-transform ${
+                        isActive ? 'scale-105' : ''
                       }`}
                     >
                       {r.isHQ ? '★ Badalkumbura HQ' : r.short}
