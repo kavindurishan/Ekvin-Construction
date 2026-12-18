@@ -1,132 +1,156 @@
-import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState } from 'react';
+import { motion } from 'framer-motion';
+import { Building2, Route, Truck, HardHat, Wrench, MapPin } from 'lucide-react';
 
-const SLIDES = [
+const ORBIT_NODES = [
   {
-    src: '/assets/images/project-3.jpg',
-    tag: 'HIGHWAYS & ROADS',
-    title: 'Multi-Tier Expressway & Civil Viaducts'
+    id: 'highways',
+    label: 'Highways & Roads',
+    sub: 'Expressways & Civil',
+    target: 'projects',
+    angle: 0,
+    color: 'text-amber-400',
+    border: 'border-amber-400/50',
+    bg: 'bg-amber-500/15',
+    icon: Route
   },
   {
-    src: '/assets/images/machine-backhoe.jpg',
-    tag: 'JCB FLEET',
-    title: 'JCB 3CX Eco Backhoe Loaders'
+    id: 'buildings',
+    label: 'High-Rise Towers',
+    sub: 'Commercial & Villas',
+    target: 'projects',
+    angle: 60,
+    color: 'text-sky-400',
+    border: 'border-sky-400/50',
+    bg: 'bg-sky-500/15',
+    icon: Building2
   },
   {
-    src: '/assets/images/project-2.jpg',
-    tag: 'COMMERCIAL BUILDINGS',
-    title: 'Landmark Glass & Steel High-Rises'
+    id: 'excavators',
+    label: 'CAT Excavators',
+    sub: 'Rent & Buy Fleet',
+    target: 'machinery',
+    angle: 120,
+    color: 'text-yellow-400',
+    border: 'border-yellow-400/50',
+    bg: 'bg-yellow-500/15',
+    icon: Truck
   },
   {
-    src: '/assets/images/machine-excavator.jpg',
-    tag: 'CONSTRUCTION VEHICLES',
-    title: 'CAT 320 GC Hydraulic Excavators'
+    id: 'cranes',
+    label: '90T Mobile Cranes',
+    sub: 'Heavy Lifting',
+    target: 'machinery',
+    angle: 180,
+    color: 'text-cyan-400',
+    border: 'border-cyan-400/50',
+    bg: 'bg-cyan-500/15',
+    icon: HardHat
   },
   {
-    src: '/assets/images/machine-roller.jpg',
-    tag: 'ROAD COMPACTION',
-    title: 'BOMAG Vibratory Road Compactors'
+    id: 'jcb',
+    label: 'JCB & Compactors',
+    sub: '24/7 Rapid Hire',
+    target: 'machinery',
+    angle: 240,
+    color: 'text-emerald-400',
+    border: 'border-emerald-400/50',
+    bg: 'bg-emerald-500/15',
+    icon: Wrench
   },
   {
-    src: '/assets/images/machine-crane.jpg',
-    tag: 'HEAVY LIFTING',
-    title: 'Liebherr 90T All-Terrain Mobile Cranes'
-  },
-  {
-    src: '/assets/images/machine-dozer.jpg',
-    tag: 'EARTHMOVING',
-    title: 'Komatsu Crawler Dozers & Loaders'
-  },
-  {
-    src: '/assets/images/project-5.jpg',
-    tag: 'MODERN ARCHITECTURE',
-    title: 'Luxury Residential & Mixed Developments'
+    id: 'hq',
+    label: 'Badalkumbura HQ',
+    sub: 'Main Plant Yard',
+    target: 'footprint',
+    angle: 300,
+    color: 'text-amber-300',
+    border: 'border-amber-300/50',
+    bg: 'bg-amber-400/15',
+    icon: MapPin
   }
 ];
 
 export default function HeroCardStack() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(null);
 
-  useEffect(() => {
-    if (paused) return;
-    const timer = setInterval(() => {
-      setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 3200);
-    return () => clearInterval(timer);
-  }, [paused]);
-
-  const visibleCards = [0, 1, 2, 3]
-    .map((offset) => ({
-      slide: SLIDES[(index + offset) % SLIDES.length],
-      offset
-    }))
-    .reverse(); // Render back-most card first so front card sits on top
-
-  const nextCard = () => setIndex((prev) => (prev + 1) % SLIDES.length);
+  function jumpTo(targetId) {
+    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
+  }
 
   return (
-    <div
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      className="relative w-full max-w-[460px] mx-auto lg:ml-auto lg:mr-4 select-none"
-    >
-      {/* Soft Ambient Spotlight */}
-      <div className="pointer-events-none absolute -inset-6 rounded-3xl bg-gradient-to-tr from-sky-500/20 via-amber-400/15 to-transparent blur-3xl" />
+    <div className="orbit-pause relative w-full max-w-[460px] aspect-square mx-auto lg:ml-auto lg:mr-0 flex items-center justify-center select-none">
+      {/* Ambient Deep Radial Spotlight */}
+      <div className="pointer-events-none absolute inset-6 rounded-full bg-[radial-gradient(circle,rgba(14,165,233,0.22)_0%,rgba(245,158,11,0.08)_45%,transparent_72%)] blur-2xl" />
 
-      {/* 3D Card Pack Deck */}
-      <div className="relative h-[320px] sm:h-[360px] w-full">
-        <AnimatePresence initial={false}>
-          {visibleCards.map(({ slide, offset }) => {
-            const isFront = offset === 0;
-            return (
-              <motion.div
-                key={slide.src}
-                initial={{ opacity: 0, scale: 0.84, y: 42, x: 26, rotate: 7 }}
-                animate={{
-                  opacity: isFront ? 1 : offset === 1 ? 0.82 : offset === 2 ? 0.58 : 0.32,
-                  scale: 1 - offset * 0.055,
-                  y: offset * 14,
-                  x: offset * 14,
-                  rotate: offset * 3.2
-                }}
-                exit={{
-                  opacity: 0,
-                  x: -110,
-                  y: -18,
-                  rotate: -12,
-                  scale: 0.9
-                }}
-                transition={{ type: 'spring', stiffness: 210, damping: 24 }}
-                onClick={nextCard}
-                style={{ zIndex: 40 - offset * 10 }}
-                className={`absolute inset-0 rounded-3xl overflow-hidden border bg-[#070c18] shadow-[0_25px_65px_rgba(0,0,0,0.65)] cursor-pointer ${
-                  isFront ? 'border-white/25' : 'border-white/10'
-                }`}
-              >
-                <img
-                  src={slide.src}
-                  alt={slide.title}
-                  className="no-blueprint w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/90 via-[#050810]/15 to-transparent" />
+      {/* Static Outer Engineering Degree Ring */}
+      <div className="pointer-events-none absolute inset-4 rounded-full border border-sky-400/15" />
 
-                {/* Clean Caption on Front Card */}
-                {isFront && (
-                  <div className="absolute bottom-4 left-5 right-5 z-10">
-                    <span className="inline-block font-mono text-[10px] font-bold tracking-widest uppercase text-amber-400 mb-0.5">
-                      {slide.tag}
-                    </span>
-                    <div className="font-display text-base sm:text-lg font-bold text-white leading-tight truncate">
-                      {slide.title}
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            );
-          })}
-        </AnimatePresence>
+      {/* Counter-Rotating Inner Dashed CAD Ring */}
+      <div className="orbit-ring-ccw pointer-events-none absolute inset-[21%] rounded-full border border-dashed border-amber-400/35">
+        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_12px_#facc15]" />
+        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
       </div>
+
+      {/* Main Rotating Orbit Ring with 6 Interactive Division Badges */}
+      <div className="orbit-ring-cw absolute inset-[10%] rounded-full border border-sky-400/30 shadow-[inset_0_0_40px_rgba(14,165,233,0.12)]">
+        {ORBIT_NODES.map((node) => {
+          const Icon = node.icon;
+          const rad = (node.angle * Math.PI) / 180;
+          const leftPct = 50 + 50 * Math.cos(rad);
+          const topPct = 50 + 50 * Math.sin(rad);
+          const isHovered = hovered?.id === node.id;
+
+          return (
+            <div
+              key={node.id}
+              style={{ left: `${leftPct}%`, top: `${topPct}%` }}
+              className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
+            >
+              {/* Counter-rotating wrapper keeps badge always upright */}
+              <div className="orbit-item-upright">
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.96 }}
+                  onMouseEnter={() => setHovered(node)}
+                  onMouseLeave={() => setHovered(null)}
+                  onClick={() => jumpTo(node.target)}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-2xl bg-[#070d1b]/92 backdrop-blur-xl border shadow-[0_12px_30px_rgba(0,0,0,0.6)] transition-all whitespace-nowrap ${
+                    isHovered ? `${node.border} shadow-[0_0_24px_rgba(56,189,248,0.45)]` : 'border-white/15 hover:border-sky-400/60'
+                  }`}
+                >
+                  <span className={`w-7 h-7 rounded-lg flex items-center justify-center ${node.bg} ${node.color}`}>
+                    <Icon className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="text-left">
+                    <span className="block text-[11px] font-bold text-white leading-tight">{node.label}</span>
+                    <span className="block font-mono text-[9px] text-slate-400 leading-tight">{node.sub}</span>
+                  </span>
+                </motion.button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Central Glowing Core Emblem */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.85 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.7 }}
+        className="relative z-10 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-[#060c1a]/90 backdrop-blur-xl border border-sky-400/40 shadow-[0_0_50px_rgba(14,165,233,0.28)] flex flex-col items-center justify-center p-4 text-center"
+      >
+        <div className="pointer-events-none absolute inset-2 rounded-full border border-amber-400/25" />
+        <img
+          src="/assets/logo/ekvin-logo-light.png"
+          alt="Ekvin Construction"
+          className="no-blueprint w-24 sm:w-28 h-auto object-contain mb-1.5 [filter:drop-shadow(0_0_12px_rgba(56,189,248,0.5))]"
+        />
+        <span className="font-mono text-[9px] font-bold tracking-widest uppercase text-amber-400">
+          {hovered ? hovered.label : 'CIDA CS2 · FLEET'}
+        </span>
+      </motion.div>
     </div>
   );
 }
