@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #050810;
+    color: #f8fafc;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Syne', 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.025em;
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #050810;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #0077ff, #0ea5e9);
+  border-radius: 99px;
+}
+
+/* Global CAD Blueprint X-Ray Mode */
+body.blueprint-mode {
+  background-color: #021329 !important;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+body.blueprint-mode img:not(.no-blueprint) {
+  filter: grayscale(100%) contrast(1.25) brightness(0.8) sepia(100%) hue-rotate(175deg) saturate(3.2);
+}
+
+body.blueprint-mode .bp-card {
+  border-style: dashed !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  background-color: rgba(4, 29, 61, 0.85) !important;
+}
+
+/* Marquee Animation */
+@keyframes marqueeScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  animation: marqueeScroll 30s linear infinite;
+}
+
+/* Radar Pulse */
+@keyframes radarPing {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+.radar-ping {
+  animation: radarPing 2.2s infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Range Slider */
+input[type='range'].ekvin-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  outline: none;
+}
+
+input[type='range'].ekvin-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #facc15;
+  border: 3px solid #050810;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.7);
+  cursor: pointer;
+}
