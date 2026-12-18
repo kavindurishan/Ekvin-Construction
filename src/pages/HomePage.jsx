@@ -329,19 +329,28 @@ export default function HomePage() {
           ==================================================================== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          scrolled ? 'h-[78px] bg-[#090f1d]/85 backdrop-blur-xl border-b border-slate-400/15' : 'h-24 bg-transparent'
+          scrolled ? 'h-[82px] bg-[#090f1d]/88 backdrop-blur-xl border-b border-slate-400/15' : 'h-24 sm:h-[104px] bg-transparent'
         }`}
       >
         <div className="mx-auto w-[min(1360px,92vw)] h-full flex items-center justify-between gap-4">
-          <a href="#top" className="inline-flex items-center shrink-0 hover:scale-[1.03] transition-transform">
+          <motion.a
+            href="#top"
+            onClick={() => setActiveSection('top')}
+            initial={{ opacity: 0, x: -18, scale: 0.92 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
+            whileHover={{ scale: 1.07, rotate: -0.8 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+            className="inline-flex items-center shrink-0"
+          >
             <img
-              src="/assets/logo/ekvin-logo.png"
+              src="/assets/logo/ekvin-logo-light.png"
               alt="Ekvin Construction"
-              className={`no-blueprint w-auto object-contain transition-all duration-300 [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))] ${
-                scrolled ? 'h-12 sm:h-14' : 'h-14 sm:h-16'
+              className={`no-blueprint ekvin-logo-animated w-auto object-contain transition-all duration-300 ${
+                scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[76px]'
               }`}
             />
-          </a>
+          </motion.a>
 
           <nav className="hidden lg:flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/55 border border-slate-400/15 backdrop-blur-md">
             {NAV_ITEMS.map((item) => {
@@ -1045,13 +1054,18 @@ export default function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14">
             {/* Column 1: Brand & Credentials */}
             <div className="lg:col-span-3 space-y-4">
-              <a href="#top" className="inline-block">
+              <motion.a
+                href="#top"
+                onClick={() => setActiveSection('top')}
+                whileHover={{ scale: 1.05 }}
+                className="inline-block"
+              >
                 <img
-                  src="/assets/logo/ekvin-logo.png"
+                  src="/assets/logo/ekvin-logo-light.png"
                   alt="Ekvin Construction"
-                  className="no-blueprint h-16 sm:h-[72px] w-auto object-contain [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_14px_rgba(56,189,248,0.45))]"
+                  className="no-blueprint ekvin-logo-animated h-20 sm:h-24 w-auto object-contain"
                 />
-              </a>
+              </motion.a>
 
               <div className="flex items-center gap-2 font-mono text-[11px] font-semibold tracking-widest text-amber-400 uppercase">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
