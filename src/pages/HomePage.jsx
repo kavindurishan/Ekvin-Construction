@@ -15,7 +15,10 @@ import {
   Linkedin,
   Instagram,
   Sun,
-  Moon
+  Moon,
+  ChevronLeft,
+  ChevronRight,
+  Calendar
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
@@ -63,6 +66,7 @@ export default function HomePage() {
 
   // Filters & Modes
   const [projectFilter, setProjectFilter] = useState('All');
+  const [projectPage, setProjectPage] = useState(0);
   const [machineryMode, setMachineryMode] = useState('all'); // 'all' | 'rent' | 'buy'
   const [currency, setCurrency] = useState('LKR');
 
@@ -198,10 +202,26 @@ export default function HomePage() {
     };
   }, []);
 
-  const filteredProjects = useMemo(
-    () => (projectFilter === 'All' ? projects : projects.filter((p) => p.category === projectFilter)),
-    [projects, projectFilter]
-  );
+  const PROJECTS_PER_PAGE = 6;
+
+  // Filter + Sort: Ongoing FIRST, then Upcoming, then Completed (newest year first)
+  const filteredProjects = useMemo(() => {
+    const base = projectFilter === 'All' ? [...projects] : projects.filter((p) => p.category === projectFilter);
+    const rank = { Ongoing: 0, Upcoming: 1, Completed: 2 };
+    return base.sort((a, b) => {
+      const ra = rank[a.status] ?? 3;
+      const rb = rank[b.status] ?? 3;
+      if (ra !== rb) return ra - rb;
+      return Number(b.year || 0) - Number(a.year || 0);
+    });
+  }, [projects, projectFilter]);
+
+  const totalProjectPages = Math.max(1, Math.ceil(filteredProjects.length / PROJECTS_PER_PAGE));
+  const safeProjectPage = Math.min(projectPage, totalProjectPages - 1);
+  const paginatedProjects = useMemo(() => {
+    const start = safeProjectPage * PROJECTS_PER_PAGE;
+    return filteredProjects.slice(start, start + PROJECTS_PER_PAGE);
+  }, [filteredProjects, safeProjectPage]);
 
   function toggleCompare(id) {
     setCompareIds((prev) => {
@@ -643,7 +663,10 @@ export default function HomePage() {
                 <button
                   key={cat}
                   type="button"
-                  onClick={() => setProjectFilter(cat)}
+                  onClick={() => {
+                    setProjectFilter(cat);
+                    setProjectPage(0);
+                  }}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
                     projectFilter === cat
                       ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-lg'
@@ -663,53 +686,106 @@ export default function HomePage() {
               ))}
             </div>
           ) : (
-            <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-              <AnimatePresence>
-                {filteredProjects.map((p) => (
-                  <motion.article
-                    layout
-                    key={p._id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    whileHover={{ y: -6 }}
-                    onClick={() => setActiveProject(p)}
-                    className="theme-card group cursor-pointer rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-400/15 hover:border-sky-400/70 transition-all shadow-xl"
-                  >
-                    <div className="relative aspect-[16/11] overflow-hidden">
-                      <img
-                        src={p.image}
-                        alt={p.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#050810] via-transparent to-transparent" />
-                      <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#050810]/80 backdrop-blur border border-sky-400/40 font-mono text-[10px] uppercase text-sky-300">
-                        {p.category}
-                      </span>
-                      <span
-                        className={`absolute top-3.5 right-3.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold border ${
-                          p.status === 'Ongoing'
-                            ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
-                            : 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-                        }`}
+            <>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${projectFilter}-${safeProjectPage}`}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.3 }}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
+                >
+                  {paginatedProjects.map((p) => {
+                    const isOngoing = p.status === 'Ongoing';
+                    return (
+                      <motion.article
+                        key={p._id}
+                        whileHover={{ y: -6 }}
+                        onClick={() => setActiveProject(p)}
+                        className="theme-card group cursor-pointer rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-400/15 hover:border-sky-400/70 transition-all shadow-xl flex flex-col"
                       >
-                        {p.status} · {p.year}
-                      </span>
-                    </div>
-                    <div className="p-5">
-                      <div className="font-mono text-[11px] text-sky-400 mb-1">{p.location}</div>
-                      <h3 className="text-xl font-bold mb-2 group-hover:text-sky-300 transition">{p.title}</h3>
-                      <p className="text-sm text-slate-400 line-clamp-2">{p.summary}</p>
-                      <div className="flex justify-between items-center pt-4 mt-4 border-t border-slate-400/15 font-mono text-xs text-slate-400">
-                        <span>{p.area}</span>
-                        <span className="text-amber-400 font-bold">{p.value}</span>
-                      </div>
-                    </div>
-                  </motion.article>
-                ))}
+                        <div className="relative aspect-[16/11] overflow-hidden">
+                          <img
+                            src={p.image}
+                            alt={p.title}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#050810] via-transparent to-transparent" />
+                          <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#050810]/80 backdrop-blur border border-sky-400/40 font-mono text-[10px] uppercase text-sky-300">
+                            {p.category}
+                          </span>
+                          <span
+                            className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold border backdrop-blur ${
+                              isOngoing
+                                ? 'bg-amber-500/25 border-amber-400/60 text-amber-300'
+                                : 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                            }`}
+                          >
+                            {isOngoing && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />}
+                            {p.status}
+                          </span>
+                        </div>
+
+                        <div className="p-5 flex flex-col flex-1">
+                          <div className="font-mono text-[11px] text-sky-400 mb-1">{p.location}</div>
+                          <h3 className="text-xl font-bold mb-2 group-hover:text-sky-300 transition">{p.title}</h3>
+                          <p className="text-sm text-slate-400 leading-relaxed line-clamp-3 mb-4">{p.summary}</p>
+                          <div className="mt-auto flex justify-between items-center pt-3.5 border-t border-slate-400/15 font-mono text-xs text-slate-400">
+                            <span className="inline-flex items-center gap-1.5 text-slate-300 font-semibold">
+                              <Calendar className="w-3.5 h-3.5 text-amber-400" />
+                              Year: {p.year}
+                            </span>
+                            <span className={isOngoing ? 'text-amber-400 font-bold' : 'text-emerald-400 font-semibold'}>
+                              {isOngoing ? '● Ongoing' : '✓ Completed'}
+                            </span>
+                          </div>
+                        </div>
+                      </motion.article>
+                    );
+                  })}
+                </motion.div>
               </AnimatePresence>
-            </motion.div>
+
+              {/* Pagination Arrows Bar (shows whenever more than 6 projects or lets user navigate pages) */}
+              <div className="mt-10 flex items-center justify-between gap-4">
+                <div className="font-mono text-xs text-slate-400">
+                  Showing{' '}
+                  <strong className="text-white">
+                    {filteredProjects.length === 0 ? 0 : safeProjectPage * PROJECTS_PER_PAGE + 1}–
+                    {Math.min((safeProjectPage + 1) * PROJECTS_PER_PAGE, filteredProjects.length)}
+                  </strong>{' '}
+                  of <strong className="text-white">{filteredProjects.length}</strong> projects
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    disabled={safeProjectPage === 0}
+                    onClick={() => setProjectPage((p) => Math.max(0, p - 1))}
+                    aria-label="Previous projects"
+                    className="w-11 h-11 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-sky-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+
+                  <span className="font-mono text-xs px-3 py-1.5 rounded-full bg-white/[0.05] border border-slate-400/20">
+                    {safeProjectPage + 1} / {totalProjectPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={safeProjectPage >= totalProjectPages - 1}
+                    onClick={() => setProjectPage((p) => Math.min(totalProjectPages - 1, p + 1))}
+                    aria-label="Next projects"
+                    className="w-11 h-11 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-amber-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </section>
@@ -1290,16 +1366,18 @@ export default function HomePage() {
                     <strong>{activeProject.location}</strong>
                   </div>
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Scale</span>
-                    <strong>{activeProject.area}</strong>
+                    <span className="text-xs text-slate-400 block">Year</span>
+                    <strong className="text-amber-400">{activeProject.year}</strong>
                   </div>
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Value</span>
-                    <strong className="text-amber-400">{activeProject.value}</strong>
+                    <span className="text-xs text-slate-400 block">Status</span>
+                    <strong className={activeProject.status === 'Ongoing' ? 'text-amber-400' : 'text-emerald-400'}>
+                      {activeProject.status}
+                    </strong>
                   </div>
                   <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Duration</span>
-                    <strong className="text-sky-400">{activeProject.duration}</strong>
+                    <span className="text-xs text-slate-400 block">Scale / Scope</span>
+                    <strong className="text-sky-400">{activeProject.area || activeProject.duration || activeProject.category}</strong>
                   </div>
                 </div>
                 {activeProject.structuralSystem && (
