@@ -150,7 +150,7 @@ export default function XRaySlider() {
               <motion.div
                 key={i}
                 whileHover={{ x: 6 }}
-                className="bp-card flex gap-4 p-4 rounded-2xl bg-[#0d1526]/80 border border-slate-400/15 hover:border-sky-400/50 transition-colors"
+                className="theme-card flex gap-4 p-4 rounded-2xl bg-[#0d1526]/80 border border-slate-400/15 hover:border-sky-400/50 transition-colors"
               >
                 <div className={`w-11 h-11 shrink-0 rounded-xl border flex items-center justify-center ${item.bg}`}>
                   {item.icon}
