@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Search,
@@ -11,10 +10,7 @@ import {
   MapPin,
   Phone,
   Mail,
-  Shield,
-  Check,
-  Trash2,
-  SlidersHorizontal
+  Trash2
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
@@ -78,27 +74,60 @@ export default function HomePage() {
     return `${prefix}${Math.round(val).toLocaleString('en-US')}`;
   }
 
-  // Load dynamic Projects & Machinery from MongoDB
-  useEffect(() => {
-    let active = true;
-    async function load() {
-      try {
-        const [projData, machData] = await Promise.all([api.getProjects(), api.getMachinery()]);
-        if (active) {
-          setProjects(projData);
-          setMachinery(machData);
-        }
-      } catch (err) {
-        console.error('API load error:', err);
-      } finally {
-        if (active) setLoading(false);
-      }
+  // Live data loader from MongoDB
+  const fetchLiveData = useCallback(async (silent = false) => {
+    try {
+      const [projData, machData] = await Promise.all([api.getProjects(), api.getMachinery()]);
+      setProjects(projData);
+      setMachinery(machData);
+      setActiveProject((curr) => (curr ? projData.find((p) => p._id === curr._id) || null : null));
+    } catch (err) {
+      if (!silent) console.error('API load error:', err);
+    } finally {
+      setLoading(false);
     }
-    load();
-    return () => {
-      active = false;
-    };
   }, []);
+
+  // Initial load + Real-Time SSE + Cross-Tab BroadcastChannel + Window Focus auto-sync
+  useEffect(() => {
+    fetchLiveData(false);
+
+    // 1. Real-time Server-Sent Events from Express/MongoDB
+    let es;
+    try {
+      es = new EventSource('/api/events');
+      es.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === 'projects' || msg.type === 'machinery') {
+            fetchLiveData(true);
+          }
+        } catch {}
+      };
+    } catch {}
+
+    // 2. Same-browser instant BroadcastChannel
+    let bc;
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel('ekvin_live_sync');
+      bc.onmessage = () => fetchLiveData(true);
+    }
+
+    // 3. Re-sync when tab regains focus
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') fetchLiveData(true);
+    };
+    const onFocus = () => fetchLiveData(true);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onFocus);
+
+    return () => {
+      es?.close();
+      bc?.close();
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, [fetchLiveData]);
 
   // Blueprint class sync
   useEffect(() => {
@@ -207,7 +236,6 @@ export default function HomePage() {
   const cmdItems = useMemo(() => {
     const base = [
       { label: 'Toggle CAD Blueprint X-Ray Mode', tag: 'ACTION', run: () => { setCmdOpen(false); setBlueprintMode((b) => !b); } },
-      { label: 'Open Admin Dashboard (Manage DB)', tag: 'ADMIN', run: () => { window.location.href = '/admin'; } },
       { label: 'Jump to Cost Estimator', tag: 'TOOL', run: () => { setCmdOpen(false); document.getElementById('estimator')?.scrollIntoView({ behavior: 'smooth' }); } },
       ...projects.map((p) => ({
         label: `${p.title} (${p.location})`,
@@ -341,14 +369,6 @@ export default function HomePage() {
               )}
             </button>
 
-            <Link
-              to="/admin"
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-300 hover:bg-sky-500/25 font-mono text-xs transition"
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>Admin</span>
-            </Link>
-
             <button
               type="button"
               onClick={() => setMobileMenu((m) => !m)}
@@ -373,9 +393,6 @@ export default function HomePage() {
                   {id}
                 </a>
               ))}
-              <Link to="/admin" onClick={() => setMobileMenu(false)} className="text-amber-400 font-mono">
-                → Admin Dashboard
-              </Link>
             </motion.div>
           )}
         </AnimatePresence>
@@ -964,10 +981,11 @@ export default function HomePage() {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-6 text-sm text-slate-400">
+            <a href="#engineering" className="hover:text-sky-400">Engineering</a>
             <a href="#projects" className="hover:text-sky-400">Projects</a>
             <a href="#machinery" className="hover:text-sky-400">Machinery</a>
             <a href="#estimator" className="hover:text-sky-400">Estimator</a>
-            <Link to="/admin" className="text-sky-400 font-mono hover:underline">Admin Dashboard →</Link>
+            <a href="#contact" className="hover:text-sky-400">Contact</a>
           </div>
         </div>
         <div className="mx-auto w-[min(1360px,92vw)] mt-8 pt-6 border-t border-slate-400/10 flex flex-wrap justify-between text-xs text-slate-500">
