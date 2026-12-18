@@ -507,7 +507,7 @@ export default function AdminPage() {
                 <div className="p-5 flex-1 flex flex-col">
                   <div className="flex justify-between items-center text-[11px] font-mono text-sky-400 mb-1">
                     <span>{p.category} · {p.status}</span>
-                    <span className="text-amber-400">{p.value}</span>
+                    <span className="text-amber-400">{p.year}</span>
                   </div>
                   <h3 className="font-bold text-lg mb-1">{p.title}</h3>
                   <p className="text-xs text-slate-400 mb-4">{p.location} · {p.area}</p>
@@ -682,8 +682,7 @@ export default function AdminPage() {
                 </select>
                 <input placeholder="Year (e.g. 2026)" value={projForm.year} onChange={(e) => setProjForm({ ...projForm, year: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input required placeholder="Location (e.g. Colombo 03)" value={projForm.location} onChange={(e) => setProjForm({ ...projForm, location: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Area (e.g. 45,000 sq.ft)" value={projForm.area} onChange={(e) => setProjForm({ ...projForm, area: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Project Value (e.g. LKR 1.8B)" value={projForm.value} onChange={(e) => setProjForm({ ...projForm, value: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
+                <input placeholder="Scope / Area (e.g. 4.6 km Road / 15,000 sq.ft)" value={projForm.area} onChange={(e) => setProjForm({ ...projForm, area: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input placeholder="Duration (e.g. 18 Months)" value={projForm.duration} onChange={(e) => setProjForm({ ...projForm, duration: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
               </div>
               <input placeholder="Structural System" value={projForm.structuralSystem} onChange={(e) => setProjForm({ ...projForm, structuralSystem: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
