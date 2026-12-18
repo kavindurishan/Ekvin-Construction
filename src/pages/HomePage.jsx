@@ -1,9 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Search,
   ShoppingBag,
-  Grid,
   Menu,
   X,
   ArrowRight,
@@ -15,12 +13,13 @@ import {
   MessageCircle,
   Facebook,
   Linkedin,
-  Instagram
+  Instagram,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
 import XRaySlider from '../components/XRaySlider';
-import CostEstimator from '../components/CostEstimator';
 import RadarMap from '../components/RadarMap';
 
 const EXCHANGE_USD = 300;
@@ -30,7 +29,6 @@ const NAV_ITEMS = [
   { id: 'engineering', label: 'Engineering' },
   { id: 'projects', label: 'Projects' },
   { id: 'machinery', label: 'Rent & Buy Fleet' },
-  { id: 'estimator', label: 'Cost Estimator' },
   { id: 'footprint', label: 'Footprint' },
   { id: 'contact', label: 'Contact' }
 ];
@@ -40,13 +38,22 @@ export default function HomePage() {
   const [machinery, setMachinery] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [blueprintMode, setBlueprintMode] = useState(false);
-  const [coords, setCoords] = useState({ x: 0, y: 0 });
+  const [theme, setTheme] = useState(() => localStorage.getItem('ekvin_theme') || 'dark');
   const [elevation, setElevation] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
   const [mobileMenu, setMobileMenu] = useState(false);
   const navLockUntilRef = useRef(0);
+
+  const isLight = theme === 'light';
+
+  function toggleTheme() {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      localStorage.setItem('ekvin_theme', next);
+      return next;
+    });
+  }
 
   function selectNavSection(id) {
     navLockUntilRef.current = Date.now() + 750;
@@ -64,8 +71,6 @@ export default function HomePage() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cmdOpen, setCmdOpen] = useState(false);
-  const [cmdQuery, setCmdQuery] = useState('');
   const [toast, setToast] = useState('');
 
   // Contact Form State
@@ -150,13 +155,13 @@ export default function HomePage() {
     };
   }, [fetchLiveData]);
 
-  // Blueprint class sync
+  // Sync Dark / Light mode class on body
   useEffect(() => {
-    document.body.classList.toggle('blueprint-mode', blueprintMode);
-    return () => document.body.classList.remove('blueprint-mode');
-  }, [blueprintMode]);
+    document.body.classList.toggle('light-mode', isLight);
+    return () => document.body.classList.remove('light-mode');
+  }, [isLight]);
 
-  // Scroll, Mouse Coords & Keyboard Shortcuts
+  // Scroll & Escape Key
   useEffect(() => {
     const onScroll = () => {
       const sy = window.scrollY;
@@ -176,31 +181,18 @@ export default function HomePage() {
       }
       setActiveSection(current);
     };
-    const onMouse = (e) => setCoords({ x: Math.round(e.clientX * 12), y: Math.round((e.clientY + window.scrollY) * 12) });
     const onKey = (e) => {
-      const inInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCmdOpen((o) => !o);
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
         setActiveProject(null);
         setCompareOpen(false);
         setCartOpen(false);
-        setCmdOpen(false);
-      } else if (!inInput && e.key.toLowerCase() === 'b') {
-        setBlueprintMode((prev) => {
-          showToast(!prev ? 'CAD Blueprint X-Ray Mode Activated' : 'Returned to Obsidian Architectural View');
-          return !prev;
-        });
       }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('mousemove', onMouse, { passive: true });
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('mousemove', onMouse);
       window.removeEventListener('keydown', onKey);
     };
   }, []);
@@ -266,56 +258,21 @@ export default function HomePage() {
     window.open(`https://wa.me/94778904422?text=${text}`, '_blank', 'noopener');
   }
 
-  const cmdItems = useMemo(() => {
-    const base = [
-      { label: 'Toggle CAD Blueprint X-Ray Mode', tag: 'ACTION', run: () => { setCmdOpen(false); setBlueprintMode((b) => !b); } },
-      { label: 'Jump to Cost Estimator', tag: 'TOOL', run: () => { setCmdOpen(false); document.getElementById('estimator')?.scrollIntoView({ behavior: 'smooth' }); } },
-      ...projects.map((p) => ({
-        label: `${p.title} (${p.location})`,
-        tag: 'PROJECT',
-        run: () => { setCmdOpen(false); setActiveProject(p); }
-      })),
-      ...machinery.map((m) => ({
-        label: `${m.name} — Rent / Buy`,
-        tag: 'MACHINE',
-        run: () => { setCmdOpen(false); document.getElementById('machinery')?.scrollIntoView({ behavior: 'smooth' }); }
-      }))
-    ];
-    const q = cmdQuery.trim().toLowerCase();
-    return q ? base.filter((i) => i.label.toLowerCase().includes(q) || i.tag.toLowerCase().includes(q)) : base;
-  }, [projects, machinery, cmdQuery]);
-
   return (
-    <div className="min-h-screen relative overflow-x-clip">
+    <div className={`min-h-screen relative overflow-x-clip transition-colors duration-300 ${isLight ? 'bg-[#f8fafc] text-slate-900' : 'bg-[#050810] text-slate-50'}`}>
       {/* Live Elevation Gauge */}
       <aside className="hidden lg:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col items-center gap-2 pointer-events-none">
-        <span className="font-mono text-[10px] text-sky-400 tracking-widest [writing-mode:vertical-rl]">
+        <span className="font-mono text-[10px] text-sky-500 tracking-widest [writing-mode:vertical-rl]">
           +{String(elevation).padStart(3, '0')}m
         </span>
-        <div className="w-[3px] h-40 rounded-full bg-slate-400/20 relative overflow-hidden">
+        <div className="w-[3px] h-40 rounded-full bg-slate-400/25 relative overflow-hidden">
           <div
             className="absolute bottom-0 left-0 w-full rounded-full bg-gradient-to-t from-blue-600 via-sky-400 to-amber-400 transition-all duration-150"
             style={{ height: `${(elevation / 142) * 100}%` }}
           />
         </div>
-        <span className="font-mono text-[10px] text-sky-400 tracking-widest [writing-mode:vertical-rl]">LVL</span>
+        <span className="font-mono text-[10px] text-sky-500 tracking-widest [writing-mode:vertical-rl]">LVL</span>
       </aside>
-
-      {/* Blueprint Coords HUD */}
-      <AnimatePresence>
-        {blueprintMode && (
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 16 }}
-            className="fixed bottom-5 left-5 z-50 px-3.5 py-2 rounded-lg bg-[#021329]/95 border border-sky-400/70 font-mono text-xs text-sky-300 flex items-center gap-3 shadow-2xl"
-          >
-            <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
-            <span>CAD X-RAY ACTIVE</span>
-            <span>X: {String(coords.x).padStart(4, '0')}mm · Y: {String(coords.y).padStart(5, '0')}mm</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Top-Right Toast */}
       <AnimatePresence>
@@ -331,18 +288,39 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
+      {/* Floating Fleet Quote Pill (only appears when user adds machinery) */}
+      <AnimatePresence>
+        {cart.length > 0 && (
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, scale: 0.85, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.85, y: 20 }}
+            onClick={() => setCartOpen(true)}
+            className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs shadow-[0_14px_35px_rgba(245,158,11,0.4)] hover:scale-105 transition"
+          >
+            <ShoppingBag className="w-4 h-4" />
+            <span>Fleet Quote ({cart.length})</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+
       {/* ====================================================================
-          NAVBAR (Frameless Transparent Ekvin Logo)
+          NAVBAR (Clean Frameless Logo + Instant Yellow Active Underline + Dark/Light Toggle)
           ==================================================================== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-          scrolled ? 'h-[82px] bg-[#090f1d]/88 backdrop-blur-xl border-b border-slate-400/15' : 'h-24 sm:h-[104px] bg-transparent'
+          scrolled
+            ? isLight
+              ? 'h-[82px] bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm'
+              : 'h-[82px] bg-[#090f1d]/88 backdrop-blur-xl border-b border-slate-400/15'
+            : 'h-24 sm:h-[104px] bg-transparent'
         }`}
       >
         <div className="mx-auto w-[min(1360px,92vw)] h-full flex items-center justify-between gap-4">
           <motion.a
             href="#top"
-            onClick={() => setActiveSection('top')}
+            onClick={() => selectNavSection('top')}
             initial={{ opacity: 0, x: -18, scale: 0.92 }}
             animate={{ opacity: 1, x: 0, scale: 1 }}
             whileHover={{ scale: 1.07, rotate: -0.8 }}
@@ -351,24 +329,31 @@ export default function HomePage() {
             className="inline-flex items-center shrink-0"
           >
             <img
-              src="/assets/logo/ekvin-logo-light.png"
+              src={isLight && scrolled ? '/assets/logo/ekvin-logo.png' : '/assets/logo/ekvin-logo-light.png'}
               alt="Ekvin Construction"
-              className={`no-blueprint ekvin-logo-animated w-auto object-contain transition-all duration-300 ${
-                scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[76px]'
-              }`}
+              className={`no-blueprint w-auto object-contain transition-all duration-300 ${
+                isLight && scrolled ? '' : 'ekvin-logo-animated'
+              } ${scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[76px]'}`}
             />
           </motion.a>
 
           <nav className="hidden lg:flex items-center gap-7">
             {NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
+              const useDarkText = isLight && scrolled;
               return (
                 <a
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={() => selectNavSection(item.id)}
                   className={`relative py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
-                    isActive ? 'text-white font-semibold' : 'text-slate-300 hover:text-white'
+                    isActive
+                      ? useDarkText
+                        ? 'text-[#041c44] font-semibold'
+                        : 'text-white font-semibold'
+                      : useDarkText
+                        ? 'text-slate-600 hover:text-[#041c44]'
+                        : 'text-slate-300 hover:text-white'
                   }`}
                 >
                   <span>{item.label}</span>
@@ -384,55 +369,39 @@ export default function HomePage() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <button
+          <div className="flex items-center gap-2.5">
+            {/* Dark / Light Mode Toggle */}
+            <motion.button
               type="button"
-              onClick={() => {
-                setBlueprintMode((b) => {
-                  showToast(!b ? 'CAD Blueprint X-Ray Mode Activated' : 'Returned to Obsidian Architectural View');
-                  return !b;
-                });
-              }}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border font-mono text-xs transition ${
-                blueprintMode
-                  ? 'bg-sky-500/20 border-sky-400 text-sky-300 shadow-[0_0_16px_rgba(14,165,233,0.3)]'
-                  : 'bg-slate-900/75 border-slate-400/20 text-slate-300 hover:border-sky-400'
+              whileTap={{ scale: 0.92 }}
+              onClick={toggleTheme}
+              aria-label="Toggle dark and light mode"
+              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold transition-all ${
+                isLight && scrolled
+                  ? 'bg-slate-100 border-slate-300 text-slate-800 hover:border-sky-500'
+                  : 'bg-slate-900/70 border-slate-400/25 text-slate-100 hover:border-amber-400'
               }`}
-              title="Toggle CAD Blueprint Mode (B)"
             >
-              <Grid className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline">Blueprint</span>
-              <span className="hidden xl:inline px-1.5 py-0.5 rounded bg-white/10 text-[10px]">B</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCmdOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-400/20 text-slate-300 hover:border-sky-400 font-mono text-xs transition"
-              title="Command Palette (Ctrl+K)"
-            >
-              <Search className="w-3.5 h-3.5" />
-              <span className="hidden xl:inline px-1.5 py-0.5 rounded bg-white/10 text-[10px]">Ctrl K</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              className="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-400/20 text-slate-200 hover:border-amber-400 font-mono text-xs transition"
-            >
-              <ShoppingBag className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">Quote</span>
-              {cart.length > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[10px] flex items-center justify-center">
-                  {cart.length}
-                </span>
+              {isLight ? (
+                <>
+                  <Moon className="w-4 h-4 text-sky-500" />
+                  <span className="hidden sm:inline">Dark</span>
+                </>
+              ) : (
+                <>
+                  <Sun className="w-4 h-4 text-amber-400" />
+                  <span className="hidden sm:inline">Light</span>
+                </>
               )}
-            </button>
+            </motion.button>
 
             <button
               type="button"
               onClick={() => setMobileMenu((m) => !m)}
-              className="lg:hidden p-2 rounded-xl bg-slate-900/80 border border-slate-400/20"
+              className={`lg:hidden p-2 rounded-xl border ${
+                isLight && scrolled ? 'bg-slate-100 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-400/20 text-white'
+              }`}
             >
               {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -446,7 +415,9 @@ export default function HomePage() {
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="lg:hidden bg-[#050810]/95 backdrop-blur-xl border-b border-sky-400/30 px-6 py-5 flex flex-col gap-3.5 text-sm font-medium"
+              className={`lg:hidden backdrop-blur-xl border-b px-6 py-5 flex flex-col gap-3 text-sm font-medium ${
+                isLight ? 'bg-white/95 border-slate-200 text-slate-800' : 'bg-[#050810]/95 border-sky-400/30 text-slate-200'
+              }`}
             >
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.id;
@@ -455,13 +426,11 @@ export default function HomePage() {
                     key={item.id}
                     href={`#${item.id}`}
                     onClick={() => {
-                      setActiveSection(item.id);
+                      selectNavSection(item.id);
                       setMobileMenu(false);
                     }}
-                    className={`px-3.5 py-2 rounded-xl transition ${
-                      isActive
-                        ? 'bg-sky-500/20 border border-sky-400/50 text-sky-300 font-semibold'
-                        : 'text-slate-200 hover:text-sky-400'
+                    className={`py-1.5 transition ${
+                      isActive ? 'text-amber-400 font-bold border-l-2 border-amber-400 pl-3' : 'hover:text-sky-400 pl-3'
                     }`}
                   >
                     {item.label}
@@ -474,9 +443,9 @@ export default function HomePage() {
       </header>
 
       {/* ====================================================================
-          HERO SECTION
+          HERO SECTION (Clean Full-Bleed Architectural Hero)
           ==================================================================== */}
-      <section id="top" className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden">
+      <section id="top" className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden text-white">
         <div className="absolute inset-0 z-0">
           <img
             src="/assets/images/hero.jpg"
@@ -488,24 +457,24 @@ export default function HomePage() {
           className="absolute inset-0 z-[1]"
           style={{
             background:
-              'radial-gradient(circle at 75% 28%, rgba(14,165,233,0.22), transparent 52%), linear-gradient(180deg, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 45%, rgba(5,8,16,0.98) 100%), linear-gradient(90deg, rgba(5,8,16,0.92) 0%, rgba(5,8,16,0.48) 55%, rgba(5,8,16,0.25) 100%)'
+              'radial-gradient(circle at 75% 28%, rgba(14,165,233,0.22), transparent 52%), linear-gradient(180deg, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 45%, rgba(5,8,16,0.96) 100%), linear-gradient(90deg, rgba(5,8,16,0.9) 0%, rgba(5,8,16,0.45) 55%, rgba(5,8,16,0.22) 100%)'
           }}
         />
-        <HeroCanvas blueprintMode={blueprintMode} />
+        <HeroCanvas blueprintMode={false} />
 
-        <div className="relative z-10 mx-auto w-[min(1360px,92vw)] grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="relative z-10 mx-auto w-[min(1360px,92vw)]">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75 }}
-            className="lg:col-span-7 min-w-0"
+            className="max-w-3xl"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 font-mono text-[11px] font-semibold tracking-widest text-sky-400 mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#facc15]" />
               CIDA CS2 · ISO 9001:2015 · SRI LANKA
             </div>
 
-            <h1 className="text-4xl sm:text-5xl xl:text-[3.5rem] font-extrabold leading-[1.06] mb-6">
+            <h1 className="text-4xl sm:text-6xl xl:text-[4.25rem] font-extrabold leading-[1.04] mb-6 text-white">
               <span className="block">ENGINEERING</span>
               <span className="block bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
                 TOMORROW&apos;S
@@ -513,7 +482,7 @@ export default function HomePage() {
               <span className="block">LANDMARKS.</span>
             </h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-xl mb-8">
+            <p className="text-slate-300 text-base sm:text-lg max-w-2xl mb-9">
               Ekvin Construction unites precision architectural engineering, turnkey mega-projects, and a next-generation heavy machinery fleet available for{' '}
               <strong className="text-white">instant rental or outright purchase</strong>.
             </p>
@@ -521,6 +490,7 @@ export default function HomePage() {
             <div className="flex flex-wrap gap-3.5">
               <a
                 href="#machinery"
+                onClick={() => selectNavSection('machinery')}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm hover:-translate-y-0.5 transition shadow-[0_10px_28px_rgba(245,158,11,0.35)]"
               >
                 <span>Rent or Buy Machinery</span>
@@ -528,61 +498,25 @@ export default function HomePage() {
               </a>
               <a
                 href="#projects"
+                onClick={() => selectNavSection('projects')}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-semibold text-sm hover:-translate-y-0.5 transition shadow-[0_10px_28px_rgba(14,165,233,0.35)]"
               >
                 Explore Landmark Projects
               </a>
               <a
-                href="#estimator"
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/5 border border-slate-400/20 text-white font-semibold text-sm hover:border-sky-400 transition backdrop-blur"
+                href="#contact"
+                onClick={() => selectNavSection('contact')}
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 border border-white/25 text-white font-semibold text-sm hover:border-sky-400 transition backdrop-blur"
               >
-                Live Cost Estimator
+                Request Consultation
               </a>
-            </div>
-          </motion.div>
-
-          {/* Live Telemetry Card */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.75, delay: 0.15 }}
-            className="bp-card lg:col-span-5 p-6 sm:p-7 rounded-3xl bg-[#090f1d]/80 backdrop-blur-xl border border-sky-400/30 shadow-[0_24px_60px_rgba(0,0,0,0.6)] relative overflow-hidden"
-          >
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-amber-400" />
-            <div className="flex items-center justify-between font-mono text-xs text-sky-400 mb-5">
-              <span>EKVIN OPS TELEMETRY</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 text-[11px]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                LIVE MONGODB
-              </span>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3.5 mb-5">
-              {[
-                { num: `${Math.max(148, projects.length)}+`, lbl: 'Landmark Projects' },
-                { num: `${Math.max(119, machinery.length)}`, lbl: 'Heavy Fleet Units' },
-                { num: '99.8%', lbl: 'Zero-Incident Safety' },
-                { num: '24/7', lbl: 'Rapid Fleet Support' }
-              ].map((s) => (
-                <div key={s.lbl} className="p-4 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                  <div className="font-display text-2xl sm:text-3xl font-extrabold text-white">{s.num}</div>
-                  <div className="text-xs text-slate-400 mt-1">{s.lbl}</div>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between pt-4 border-t border-slate-400/15 font-mono text-[11px] text-slate-400">
-              <span>
-                Press <strong className="text-sky-400">[B]</strong> for CAD X-Ray Mode
-              </span>
-              <span className="text-amber-400">COLOMBO HQ</span>
             </div>
           </motion.div>
         </div>
       </section>
 
       {/* Marquee Strip */}
-      <div className="border-y border-slate-400/15 bg-[#0b1120]/90 py-4 overflow-hidden">
+      <div className="theme-marquee border-y border-slate-400/15 bg-[#0b1120]/90 py-4 overflow-hidden">
         <div className="flex gap-12 whitespace-nowrap animate-marquee font-display text-sm font-bold tracking-widest text-slate-400 uppercase">
           {[
             'HIGH-RISE COMMERCIAL TOWERS',
@@ -662,7 +596,7 @@ export default function HomePage() {
                     exit={{ opacity: 0, scale: 0.95 }}
                     whileHover={{ y: -6 }}
                     onClick={() => setActiveProject(p)}
-                    className="bp-card group cursor-pointer rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-400/15 hover:border-sky-400/70 transition-all shadow-xl"
+                    className="theme-card group cursor-pointer rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-400/15 hover:border-sky-400/70 transition-all shadow-xl"
                   >
                     <div className="relative aspect-[16/11] overflow-hidden">
                       <img
@@ -705,7 +639,7 @@ export default function HomePage() {
       {/* ====================================================================
           HEAVY MACHINERY HUB — RENT & BUY (DYNAMIC FROM MONGODB)
           ==================================================================== */}
-      <section id="machinery" className="py-24 bg-[#0b1120] border-y border-slate-400/15 relative">
+      <section id="machinery" className="theme-section-alt py-24 bg-[#0b1120] border-y border-slate-400/15 relative">
         <div className="mx-auto w-[min(1360px,92vw)]">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
             <div>
@@ -779,7 +713,7 @@ export default function HomePage() {
                 <motion.article
                   key={m._id}
                   whileHover={{ y: -6 }}
-                  className="bp-card flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
+                  className="theme-card flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
                 >
                   <div className="relative aspect-[16/10] bg-[#02050c] overflow-hidden">
                     <img src={m.image} alt={m.name} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
@@ -897,16 +831,6 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* Cost Estimator */}
-      <CostEstimator
-        formatMoney={formatMoney}
-        onLockEstimate={(msg) => {
-          setContact((c) => ({ ...c, type: 'BOQ & Site Visit', message: msg }));
-          document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-          showToast('Estimate locked & loaded into inquiry form!');
-        }}
-      />
-
       {/* Sri Lanka Radar Map */}
       <RadarMap />
 
@@ -915,7 +839,7 @@ export default function HomePage() {
           ==================================================================== */}
       <section id="contact" className="py-24">
         <div className="mx-auto w-[min(1360px,92vw)] grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <div className="bp-card lg:col-span-5 p-8 rounded-3xl bg-[#0d1526]/85 border border-slate-400/15 flex flex-col justify-between">
+          <div className="theme-card lg:col-span-5 p-8 rounded-3xl bg-[#0d1526]/85 border border-slate-400/15 flex flex-col justify-between">
             <div>
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 font-mono text-[11px] font-semibold tracking-widest text-sky-400 mb-4">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
@@ -957,7 +881,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="bp-card lg:col-span-7 p-8 rounded-3xl bg-[#0d1526]/85 border border-slate-400/15">
+          <div className="theme-card lg:col-span-7 p-8 rounded-3xl bg-[#0d1526]/85 border border-slate-400/15">
             <h3 className="text-2xl font-bold mb-6">Send Project or Machinery Inquiry</h3>
             <form onSubmit={handleContactSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -968,7 +892,7 @@ export default function HomePage() {
                     value={contact.name}
                     onChange={(e) => setContact({ ...contact, name: e.target.value })}
                     placeholder="e.g. Kasun Perera"
-                    className="w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
+                    className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
                   />
                 </div>
                 <div>
@@ -978,7 +902,7 @@ export default function HomePage() {
                     value={contact.phone}
                     onChange={(e) => setContact({ ...contact, phone: e.target.value })}
                     placeholder="+94 77 123 4567"
-                    className="w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
+                    className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
                   />
                 </div>
                 <div>
@@ -989,7 +913,7 @@ export default function HomePage() {
                     value={contact.email}
                     onChange={(e) => setContact({ ...contact, email: e.target.value })}
                     placeholder="you@company.lk"
-                    className="w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
+                    className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
                   />
                 </div>
                 <div>
@@ -997,7 +921,7 @@ export default function HomePage() {
                   <select
                     value={contact.type}
                     onChange={(e) => setContact({ ...contact, type: e.target.value })}
-                    className="w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
+                    className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
                   >
                     <option value="Construction Project">Turnkey Construction Project</option>
                     <option value="Machinery Rental">Heavy Machinery Rental</option>
@@ -1017,7 +941,7 @@ export default function HomePage() {
                   value={contact.message}
                   onChange={(e) => setContact({ ...contact, message: e.target.value })}
                   placeholder="Tell us about your site location, timeline, or equipment needed..."
-                  className="w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
+                  className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
                 />
               </div>
 
@@ -1115,12 +1039,12 @@ export default function HomePage() {
                 QUICK NAVIGATION
               </h4>
               <ul className="space-y-3 text-sm text-slate-400">
-                <li><a href="#top" onClick={() => setActiveSection('top')} className="hover:text-white transition">Home Overview</a></li>
-                <li><a href="#engineering" onClick={() => setActiveSection('engineering')} className="hover:text-white transition">X-Ray BIM Engineering</a></li>
-                <li><a href="#machinery" onClick={() => setActiveSection('machinery')} className="hover:text-white transition">Machinery Fleet (Rent &amp; Sale)</a></li>
-                <li><a href="#projects" onClick={() => setActiveSection('projects')} className="hover:text-white transition">Landmark Projects</a></li>
-                <li><a href="#estimator" onClick={() => setActiveSection('estimator')} className="hover:text-white transition">Smart Cost Estimator</a></li>
-                <li><a href="#contact" onClick={() => setActiveSection('contact')} className="hover:text-white transition">Contact &amp; Tender Desk</a></li>
+                <li><a href="#top" onClick={() => selectNavSection('top')} className="hover:text-white transition">Home Overview</a></li>
+                <li><a href="#engineering" onClick={() => selectNavSection('engineering')} className="hover:text-white transition">X-Ray BIM Engineering</a></li>
+                <li><a href="#machinery" onClick={() => selectNavSection('machinery')} className="hover:text-white transition">Machinery Fleet (Rent &amp; Sale)</a></li>
+                <li><a href="#projects" onClick={() => selectNavSection('projects')} className="hover:text-white transition">Landmark Projects</a></li>
+                <li><a href="#footprint" onClick={() => selectNavSection('footprint')} className="hover:text-white transition">Islandwide Footprint</a></li>
+                <li><a href="#contact" onClick={() => selectNavSection('contact')} className="hover:text-white transition">Contact &amp; Tender Desk</a></li>
               </ul>
             </div>
 
@@ -1517,47 +1441,7 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* 4. Command Palette */}
-      <AnimatePresence>
-        {cmdOpen && (
-          <div
-            onClick={() => setCmdOpen(false)}
-            className="fixed inset-0 z-[80] flex items-start justify-center pt-24 p-4 bg-black/75 backdrop-blur-sm"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: -12 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-xl bg-[#080e1c] border border-sky-400/40 rounded-2xl overflow-hidden shadow-2xl"
-            >
-              <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-400/15">
-                <Search className="w-4 h-4 text-sky-400" />
-                <input
-                  autoFocus
-                  value={cmdQuery}
-                  onChange={(e) => setCmdQuery(e.target.value)}
-                  placeholder="Search projects, excavators, cranes, admin..."
-                  className="flex-1 bg-transparent text-white text-sm outline-none"
-                />
-                <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10">ESC</span>
-              </div>
-              <div className="max-h-80 overflow-y-auto p-2">
-                {cmdItems.map((item, i) => (
-                  <button
-                    key={i}
-                    onClick={item.run}
-                    className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left text-sm hover:bg-sky-500/15 transition"
-                  >
-                    <span>{item.label}</span>
-                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-white/10 text-sky-300">{item.tag}</span>
-                  </button>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* End Modals */}
     </div>
   );
 }
