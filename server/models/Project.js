@@ -25,6 +25,7 @@ const projectSchema = new mongoose.Schema(
     structuralSystem: { type: String, default: '' },
     client: { type: String, default: 'Private Client' },
     image: { type: String, required: true },
+    gallery: { type: [String], default: [] },
     summary: { type: String, required: true },
     timeline: {
       type: [timelineSchema],
