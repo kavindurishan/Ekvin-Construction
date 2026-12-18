@@ -667,121 +667,63 @@ export default function HomePage() {
       <XRaySlider />
 
       {/* ====================================================================
-          SIGNATURE PROJECTS PORTFOLIO (DYNAMIC FROM MONGODB — MODERN COMMAND LAYOUT)
+          SIGNATURE PROJECTS PORTFOLIO (CLEAN ARCHITECTURAL TOOLBAR + EDITORIAL CARDS)
           ==================================================================== */}
       <section id="projects" className="py-24">
         <div className="mx-auto w-[min(1360px,92vw)]">
-          {/* Top Header + Year & Category Filter Dock */}
-          <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-6 mb-9">
+          {/* Clean Editorial Header */}
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
             <div>
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/35 font-mono text-[11px] font-semibold tracking-widest text-amber-400 mb-3">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+              <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.18em] uppercase text-amber-400 mb-3">
+                <span className="w-6 h-[2px] bg-amber-400" />
                 CONTRACT PORTFOLIO
               </div>
-              <div className="flex flex-wrap items-center gap-3.5 mb-2">
-                <h2 className="text-3xl sm:text-5xl font-extrabold">
-                  Featured{' '}
-                  <span className="bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
-                    Landmark Projects.
-                  </span>
-                </h2>
-                <span className="px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 font-mono text-xs font-bold text-amber-300">
-                  {projects.length} Projects{availableYears.length > 0 ? ` (${availableYears.slice().reverse().join(' – ')})` : ''}
+              <h2 className="text-3xl sm:text-5xl font-extrabold leading-tight">
+                Featured{' '}
+                <span className="bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
+                  Landmark Projects.
                 </span>
-              </div>
-              <p className="text-slate-400 text-sm sm:text-base max-w-2xl">
-                Explore our ongoing and completed civil road contracts, commercial towers, residential estates, and heavy infrastructure works.
-              </p>
+              </h2>
             </div>
 
-            {/* Modern Year + Category Filter Bar */}
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Year Switcher */}
-              <div className="theme-card inline-flex items-center gap-1 p-1.5 rounded-2xl bg-[#0b1120] border border-slate-400/20">
-                <span className="font-mono text-[10px] text-slate-400 px-2.5">YEAR:</span>
-                {['All', ...availableYears].map((yr) => (
-                  <button
-                    key={yr}
-                    type="button"
-                    onClick={() => {
-                      setProjectYear(yr);
-                      setProjectPage(0);
-                    }}
-                    className={`px-3 py-1.5 rounded-xl font-mono text-xs font-bold transition-all ${
-                      projectYear === yr
-                        ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 shadow-md'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                  >
-                    {yr}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Category Pills + Clickable Status KPI Strip */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-10">
-            {/* Clickable Status Metric Strip (Total / Ongoing / Completed) */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 w-full lg:w-auto lg:min-w-[460px]">
+            {/* Minimal Inline Status Switcher (Replaces bulky stat boxes) */}
+            <div className="flex flex-wrap items-center gap-6 border-b border-slate-400/20 pb-2">
               {[
-                {
-                  id: 'All',
-                  count: projectStats.total,
-                  label: 'TOTAL PROJECTS',
-                  accent: 'text-amber-400',
-                  activeBorder: 'border-amber-400/80 shadow-[0_0_24px_rgba(245,158,11,0.18)]',
-                  topBar: 'from-transparent via-amber-400 to-transparent',
-                  dot: null
-                },
-                {
-                  id: 'Ongoing',
-                  count: projectStats.ongoing,
-                  label: 'ONGOING',
-                  accent: 'text-sky-400',
-                  activeBorder: 'border-sky-400/80 shadow-[0_0_24px_rgba(14,165,233,0.2)]',
-                  topBar: 'from-transparent via-sky-400 to-transparent',
-                  dot: 'bg-sky-400 animate-pulse'
-                },
-                {
-                  id: 'Completed',
-                  count: projectStats.completed,
-                  label: 'COMPLETED',
-                  accent: 'text-emerald-400',
-                  activeBorder: 'border-emerald-400/80 shadow-[0_0_24px_rgba(16,185,129,0.2)]',
-                  topBar: 'from-transparent via-emerald-400 to-transparent',
-                  dot: 'bg-emerald-400'
-                }
-              ].map((stat) => {
-                const selected = projectStatus === stat.id;
+                { id: 'All', label: 'All Projects', count: projectStats.total, dot: null },
+                { id: 'Ongoing', label: 'Ongoing', count: projectStats.ongoing, dot: 'bg-amber-400 animate-pulse' },
+                { id: 'Completed', label: 'Completed', count: projectStats.completed, dot: 'bg-emerald-400' }
+              ].map((st) => {
+                const active = projectStatus === st.id;
                 return (
                   <button
-                    key={stat.id}
+                    key={st.id}
                     type="button"
                     onClick={() => {
-                      setProjectStatus(stat.id);
+                      setProjectStatus(st.id);
                       setProjectPage(0);
                     }}
-                    className={`theme-card relative overflow-hidden p-4 rounded-2xl bg-[#0b1120] border text-center transition-all hover:-translate-y-0.5 ${
-                      selected ? stat.activeBorder : 'border-slate-400/15 hover:border-slate-400/40'
+                    className={`relative pb-2.5 inline-flex items-center gap-2 text-sm font-semibold transition-colors ${
+                      active ? 'text-white' : 'text-slate-400 hover:text-white'
                     }`}
                   >
-                    <span
-                      className={`pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r ${stat.topBar} ${
-                        selected ? 'opacity-100' : 'opacity-30'
-                      }`}
-                    />
-                    <div className={`font-display text-2xl sm:text-3xl font-extrabold ${stat.accent}`}>{stat.count}</div>
-                    <div className="mt-1 inline-flex items-center justify-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-slate-400">
-                      {stat.dot && <span className={`w-1.5 h-1.5 rounded-full ${stat.dot}`} />}
-                      <span>{stat.label}</span>
-                    </div>
+                    {st.dot && <span className={`w-2 h-2 rounded-full ${st.dot}`} />}
+                    <span>{st.label}</span>
+                    <span className="font-mono text-xs text-sky-400">({st.count})</span>
+                    {active && (
+                      <motion.span
+                        layoutId="projStatusUnderline"
+                        transition={{ duration: 0.16 }}
+                        className="absolute left-0 right-0 -bottom-[9px] h-[2.5px] rounded-full bg-gradient-to-r from-amber-400 to-sky-400"
+                      />
+                    )}
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Category Filter Pills */}
+          {/* Single Unified Filter Bar (Categories + Compact Year Selector) */}
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((cat) => (
                 <button
@@ -791,13 +733,34 @@ export default function HomePage() {
                     setProjectFilter(cat);
                     setProjectPage(0);
                   }}
-                  className={`px-4 py-2 rounded-full text-xs font-semibold transition-all ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
                     projectFilter === cat
-                      ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-lg'
-                      : 'bg-white/5 border border-slate-400/15 text-slate-300 hover:border-sky-400'
+                      ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-md'
+                      : 'bg-white/5 border border-slate-400/20 text-slate-300 hover:border-sky-400'
                   }`}
                 >
                   {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="inline-flex items-center gap-1.5">
+              <span className="font-mono text-[11px] text-slate-400 mr-1">YEAR:</span>
+              {['All', ...availableYears].map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => {
+                    setProjectYear(yr);
+                    setProjectPage(0);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-mono text-xs font-bold transition-all ${
+                    projectYear === yr
+                      ? 'bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950'
+                      : 'bg-white/5 border border-slate-400/20 text-slate-300 hover:border-amber-400'
+                  }`}
+                >
+                  {yr}
                 </button>
               ))}
             </div>
@@ -821,21 +784,20 @@ export default function HomePage() {
                   initial={{ opacity: 0, x: 24 }}
                   animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0, x: -24 }}
-                  transition={{ duration: 0.28 }}
+                  transition={{ duration: 0.25 }}
                   className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
                 >
                   {paginatedProjects.map((p) => {
                     const isOngoing = p.status === 'Ongoing';
-                    // Build clean scope chips from project structural system + timeline phases
                     const scopeChips = [
                       ...(p.structuralSystem ? [p.structuralSystem] : []),
-                      ...(p.timeline || []).slice(0, 2).map((t) => t.phase)
-                    ].slice(0, 3);
+                      ...(p.timeline || []).slice(0, 1).map((t) => t.phase)
+                    ].slice(0, 2);
 
                     return (
                       <motion.article
                         key={p._id}
-                        whileHover={{ y: -6 }}
+                        whileHover={{ y: -5 }}
                         onClick={() => setActiveProject(p)}
                         className="theme-card group cursor-pointer rounded-3xl overflow-hidden bg-[#0b1120] border border-slate-400/15 hover:border-sky-400/70 transition-all shadow-xl flex flex-col"
                       >
@@ -846,40 +808,38 @@ export default function HomePage() {
                             loading="lazy"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-[#050810] via-[#050810]/20 to-transparent" />
-                          <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#050810]/85 backdrop-blur border border-white/15 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
+                          <span className="photo-badge absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#050810]/85 backdrop-blur border border-white/20 font-mono text-[10px] font-bold uppercase tracking-wider text-slate-100">
                             {p.category}
                           </span>
                           <span
-                            className={`absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold border backdrop-blur ${
+                            className={`photo-badge absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[10px] font-bold border backdrop-blur ${
                               isOngoing
-                                ? 'bg-sky-500/25 border-sky-400/70 text-sky-200'
-                                : 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200'
+                                ? 'bg-amber-500/90 border-amber-300 text-slate-950'
+                                : 'bg-[#050810]/85 border-emerald-400/60 text-emerald-300'
                             }`}
                           >
-                            {isOngoing && <span className="w-1.5 h-1.5 rounded-full bg-sky-300 animate-pulse" />}
-                            {p.status} ({p.year})
+                            {isOngoing && <span className="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse" />}
+                            {p.status} · {p.year}
                           </span>
                         </div>
 
                         <div className="p-5 flex flex-col flex-1">
-                          <h3 className="text-xl font-bold mb-1.5 group-hover:text-sky-400 transition leading-snug">
-                            {p.title}
-                          </h3>
-                          <div className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-medium mb-3">
+                          <div className="inline-flex items-center gap-1.5 text-xs text-amber-400 font-semibold mb-1.5">
                             <MapPin className="w-3.5 h-3.5 shrink-0" />
                             <span>{p.location}</span>
                           </div>
-
+                          <h3 className="text-xl font-bold mb-2 group-hover:text-sky-400 transition leading-snug">
+                            {p.title}
+                          </h3>
                           <p className="text-xs text-slate-400 leading-relaxed line-clamp-2 mb-4">{p.summary}</p>
 
-                          {/* Technical Scope Chips */}
                           {scopeChips.length > 0 && (
-                            <div className="flex flex-wrap gap-1.5 mb-5">
+                            <div className="flex flex-wrap gap-1.5 mb-4">
                               {scopeChips.map((chip, idx) => (
                                 <span
                                   key={idx}
-                                  className="px-2.5 py-1 rounded-lg bg-white/[0.04] border border-slate-400/15 font-mono text-[10px] text-slate-300 truncate max-w-full"
+                                  className="px-2.5 py-1 rounded-md bg-white/[0.04] border border-slate-400/15 font-mono text-[10px] text-slate-300 truncate max-w-full"
                                 >
                                   {chip}
                                 </span>
@@ -887,11 +847,10 @@ export default function HomePage() {
                             </div>
                           )}
 
-                          {/* Bottom Action Row */}
                           <div className="mt-auto flex justify-between items-center pt-3.5 border-t border-slate-400/15 text-xs">
-                            <span className="text-slate-400 font-medium">Inspect Project Details</span>
-                            <span className="inline-flex items-center gap-1 font-bold text-amber-400 group-hover:translate-x-0.5 transition-transform">
-                              View Project <ArrowUpRight className="w-3.5 h-3.5" />
+                            <span className="font-mono text-slate-400">{p.year}</span>
+                            <span className="inline-flex items-center gap-1 font-bold text-sky-400 group-hover:translate-x-0.5 transition-transform">
+                              Inspect Project <ArrowUpRight className="w-3.5 h-3.5" />
                             </span>
                           </div>
                         </div>
@@ -912,13 +871,13 @@ export default function HomePage() {
                   of <strong className="text-white">{filteredProjects.length}</strong> projects
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5">
                   <button
                     type="button"
                     disabled={safeProjectPage === 0}
                     onClick={() => setProjectPage((p) => Math.max(0, p - 1))}
                     aria-label="Previous projects"
-                    className="w-11 h-11 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-sky-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-sky-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -932,7 +891,7 @@ export default function HomePage() {
                     disabled={safeProjectPage >= totalProjectPages - 1}
                     onClick={() => setProjectPage((p) => Math.min(totalProjectPages - 1, p + 1))}
                     aria-label="Next projects"
-                    className="w-11 h-11 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-amber-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-amber-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -1025,7 +984,7 @@ export default function HomePage() {
                   <div className="relative aspect-[16/10] bg-[#02050c] overflow-hidden">
                     <img src={m.image} alt={m.name} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
                     <div className="absolute top-3 inset-x-3 flex justify-between items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
+                      <span className="photo-badge px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
                         {m.availability}
                       </span>
                       <button
@@ -1034,7 +993,7 @@ export default function HomePage() {
                         className={`px-2.5 py-1 rounded-lg font-mono text-[10px] border transition ${
                           isCompared
                             ? 'bg-sky-400 border-sky-400 text-slate-950 font-bold'
-                            : 'bg-[#050810]/80 border-slate-400/25 text-slate-300 hover:border-sky-400'
+                            : 'photo-badge bg-[#050810]/80 border-slate-400/25 text-slate-200 hover:border-sky-400'
                         }`}
                       >
                         {isCompared ? '✓ Comparing' : '+ Compare'}
