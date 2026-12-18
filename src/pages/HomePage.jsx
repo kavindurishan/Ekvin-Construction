@@ -1436,9 +1436,22 @@ export default function HomePage() {
           {/* Bottom Copyright */}
           <div className="pt-5 border-t border-slate-400/10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
             <span>© 2026 Ekvin Construction. All Rights Reserved.</span>
-            <span className="font-mono text-[11px] text-slate-400">
-              Engineered for <span className="text-sky-400 font-semibold">Ekvin Construction</span> · Sri Lanka
-            </span>
+            <a
+              href="https://krm-group.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group inline-flex items-center gap-2.5 text-xs text-slate-400 hover:text-slate-200 transition-colors"
+            >
+              <img
+                src="/assets/logo/krm-logo.png"
+                alt="KRM Technologies"
+                className="no-blueprint h-4 w-auto object-contain group-hover:scale-105 transition-transform"
+              />
+              <span>
+                Engineered by <span className="text-sky-400 font-semibold group-hover:underline">KRM Technologies</span> · A{' '}
+                <strong className="text-white font-semibold">KRM Group</strong> Company
+              </span>
+            </a>
           </div>
         </div>
       </footer>
