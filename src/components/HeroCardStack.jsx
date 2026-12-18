@@ -52,7 +52,7 @@ export default function HeroCardStack() {
     if (paused) return;
     const timer = setInterval(() => {
       setIndex((prev) => (prev + 1) % SLIDES.length);
-    }, 3200);
+    }, 1800);
     return () => clearInterval(timer);
   }, [paused]);
 
@@ -97,7 +97,7 @@ export default function HeroCardStack() {
                   rotate: -12,
                   scale: 0.9
                 }}
-                transition={{ type: 'spring', stiffness: 210, damping: 24 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 24 }}
                 onClick={nextCard}
                 style={{ zIndex: 40 - offset * 10 }}
                 className={`absolute inset-0 rounded-3xl overflow-hidden border bg-[#070c18] shadow-[0_25px_65px_rgba(0,0,0,0.65)] cursor-pointer ${
