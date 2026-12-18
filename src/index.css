@@ -28,33 +28,51 @@
   border-radius: 99px;
 }
 
+/* Global CAD Blueprint X-Ray Mode */
+body.blueprint-mode {
+  background-color: #021329 !important;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.1) 1px, transparent 1px),
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+}
+
+body.blueprint-mode img:not(.no-blueprint) {
+  filter: grayscale(100%) contrast(1.25) brightness(0.8) sepia(100%) hue-rotate(175deg) saturate(3.2);
+}
+
+body.blueprint-mode .bp-card {
+  border-style: dashed !important;
+  border-color: rgba(56, 189, 248, 0.65) !important;
+  background-color: rgba(4, 29, 61, 0.85) !important;
+}
+
 /* ==========================================================================
-   CRISP ARCHITECTURAL LIGHT MODE THEME
+   ARCHITECTURAL LIGHT MODE (Crisp Marble & Deep Navy)
    ========================================================================== */
 body.light-mode {
   background-color: #f8fafc !important;
   color: #0f172a !important;
 }
 
-body.light-mode ::-webkit-scrollbar-track {
-  background: #e2e8f0;
-}
-
-body.light-mode .theme-surface {
-  background-color: #f1f5f9 !important;
+body.light-mode .theme-section-alt {
+  background-color: #eef2f7 !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
 }
 
-body.light-mode .bp-card {
+body.light-mode .theme-card {
   background-color: #ffffff !important;
   border-color: rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.07) !important;
   color: #0f172a !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
 }
 
-body.light-mode .theme-subbox {
-  background-color: #f8fafc !important;
+body.light-mode .theme-subcard {
+  background-color: #f1f5f9 !important;
   border-color: rgba(15, 23, 42, 0.1) !important;
+  color: #0f172a !important;
 }
 
 body.light-mode .theme-input {
@@ -68,39 +86,12 @@ body.light-mode .theme-muted {
 }
 
 body.light-mode .theme-heading {
-  color: #0f172a !important;
-}
-
-body.light-mode .theme-gradient-text {
-  background: linear-gradient(135deg, #041c44 0%, #0077ff 60%, #0284c7 100%) !important;
-  -webkit-background-clip: text !important;
-  -webkit-text-fill-color: transparent !important;
-}
-
-body.light-mode .theme-footer {
-  background-color: #eef2f7 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-  color: #0f172a !important;
-}
-
-body.light-mode .theme-footer a,
-body.light-mode .theme-footer button,
-body.light-mode .theme-footer p {
-  color: #475569;
-}
-
-body.light-mode .theme-footer a:hover,
-body.light-mode .theme-footer button:hover {
-  color: #041c44;
+  color: #041c44 !important;
 }
 
 body.light-mode .theme-marquee {
-  background-color: #e2e8f0 !important;
-  border-color: rgba(15, 23, 42, 0.12) !important;
-}
-
-body.light-mode .theme-marquee span {
-  color: #1e293b !important;
+  background-color: #041c44 !important;
+  color: #e2e8f0 !important;
 }
 
 /* Marquee Animation */
