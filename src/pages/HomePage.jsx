@@ -1440,7 +1440,7 @@ export default function HomePage() {
       {/* ====================================================================
           MODALS & DRAWERS
           ==================================================================== */}
-      {/* 1. Project BIM Case Study Drawer */}
+      {/* 1. Project BIM Case Study Drawer (Theme-Aware & Modern Architectural Dossier) */}
       <AnimatePresence>
         {activeProject && (
           <>
@@ -1449,72 +1449,171 @@ export default function HomePage() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setActiveProject(null)}
-              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm"
+              className="fixed inset-0 z-[70] bg-black/70 backdrop-blur-md"
             />
             <motion.aside
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed top-0 right-0 bottom-0 z-[80] w-[min(560px,96vw)] bg-[#080e1c] border-l border-sky-400/40 flex flex-col"
+              className={`fixed top-0 right-0 bottom-0 z-[80] w-[min(580px,96vw)] flex flex-col shadow-2xl border-l ${
+                isLight
+                  ? 'bg-white text-slate-900 border-slate-200'
+                  : 'bg-[#070d1b] text-slate-100 border-sky-400/35'
+              }`}
             >
-              <div className="p-5 border-b border-slate-400/15 flex items-center justify-between">
-                <div>
-                  <div className="font-mono text-[11px] text-sky-400 uppercase">
-                    {activeProject.category} · {activeProject.status} ({activeProject.year})
+              {/* Full-Bleed Hero Header Banner */}
+              <div className="relative h-60 sm:h-64 shrink-0 overflow-hidden">
+                <img
+                  src={activeProject.image}
+                  alt={activeProject.title}
+                  className="no-blueprint w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050810] via-[#050810]/40 to-[#050810]/20" />
+
+                {/* Top Floating Controls */}
+                <div className="absolute top-4 inset-x-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="px-3 py-1 rounded-full bg-[#050810]/80 backdrop-blur border border-white/20 font-mono text-[10px] font-bold uppercase tracking-wider text-white">
+                      {activeProject.category}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full backdrop-blur font-mono text-[10px] font-bold border ${
+                        activeProject.status === 'Ongoing'
+                          ? 'bg-amber-500/90 border-amber-300 text-slate-950'
+                          : 'bg-emerald-500/85 border-emerald-300 text-slate-950'
+                      }`}
+                    >
+                      {activeProject.status === 'Ongoing' && <span className="w-1.5 h-1.5 rounded-full bg-slate-950 animate-pulse" />}
+                      {activeProject.status} · {activeProject.year}
+                    </span>
                   </div>
-                  <h3 className="text-xl font-bold">{activeProject.title}</h3>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveProject(null)}
+                    aria-label="Close project details"
+                    className="w-9 h-9 rounded-full bg-[#050810]/75 backdrop-blur border border-white/25 text-white hover:bg-rose-500 hover:border-rose-400 flex items-center justify-center transition"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
                 </div>
-                <button onClick={() => setActiveProject(null)} className="p-2 rounded-lg bg-white/5 hover:bg-rose-500/20">
-                  <X className="w-5 h-5" />
-                </button>
+
+                {/* Bottom Banner Title */}
+                <div className="absolute bottom-4 inset-x-6">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-400 mb-1">
+                    <MapPin className="w-3.5 h-3.5" />
+                    <span>{activeProject.location}</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                    {activeProject.title}
+                  </h3>
+                </div>
               </div>
-              <div className="p-6 overflow-y-auto flex-1 space-y-5">
-                <img src={activeProject.image} alt={activeProject.title} className="w-full aspect-[16/10] object-cover rounded-2xl border border-slate-400/15" />
-                <p className="text-sm text-slate-300">{activeProject.summary}</p>
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Location</span>
-                    <strong>{activeProject.location}</strong>
+
+              {/* Scrollable Dossier Body */}
+              <div className="p-6 overflow-y-auto flex-1 space-y-6">
+                <div>
+                  <div className={`font-mono text-[10px] font-bold tracking-widest uppercase mb-2 ${isLight ? 'text-sky-700' : 'text-sky-400'}`}>
+                    PROJECT OVERVIEW &amp; SCOPE
                   </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Year</span>
-                    <strong className="text-amber-400">{activeProject.year}</strong>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Status</span>
-                    <strong className={activeProject.status === 'Ongoing' ? 'text-amber-400' : 'text-emerald-400'}>
-                      {activeProject.status}
-                    </strong>
-                  </div>
-                  <div className="p-3.5 rounded-xl bg-white/[0.04] border border-slate-400/15">
-                    <span className="text-xs text-slate-400 block">Scale / Scope</span>
-                    <strong className="text-sky-400">{activeProject.area || activeProject.duration || activeProject.category}</strong>
-                  </div>
+                  <p className={`text-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
+                    {activeProject.summary}
+                  </p>
                 </div>
+
+                {/* Clean 2x2 Architectural Spec Grid */}
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  {[
+                    { label: 'Location', value: activeProject.location, accent: isLight ? 'text-[#041c44]' : 'text-white' },
+                    { label: 'Project Year', value: activeProject.year, accent: isLight ? 'text-amber-700' : 'text-amber-400' },
+                    {
+                      label: 'Current Status',
+                      value: activeProject.status,
+                      accent:
+                        activeProject.status === 'Ongoing'
+                          ? isLight
+                            ? 'text-amber-700'
+                            : 'text-amber-400'
+                          : isLight
+                            ? 'text-emerald-700'
+                            : 'text-emerald-400'
+                    },
+                    {
+                      label: 'Scale / Duration',
+                      value: activeProject.area || activeProject.duration || activeProject.category,
+                      accent: isLight ? 'text-sky-700' : 'text-sky-400'
+                    }
+                  ].map((spec) => (
+                    <div
+                      key={spec.label}
+                      className={`p-3.5 rounded-2xl border ${
+                        isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.04] border-white/10'
+                      }`}
+                    >
+                      <span className={`font-mono text-[10px] uppercase tracking-wider block mb-1 ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                        {spec.label}
+                      </span>
+                      <strong className={`text-sm font-bold ${spec.accent}`}>{spec.value}</strong>
+                    </div>
+                  ))}
+                </div>
+
                 {activeProject.structuralSystem && (
-                  <div className="p-4 rounded-xl bg-sky-500/10 border border-sky-400/30">
-                    <div className="font-mono text-[10px] text-sky-400 mb-1">STRUCTURAL SYSTEM</div>
-                    <div className="font-semibold text-sm">{activeProject.structuralSystem}</div>
+                  <div
+                    className={`p-4 rounded-2xl border-l-4 ${
+                      isLight
+                        ? 'bg-sky-50 border border-sky-200 border-l-sky-600'
+                        : 'bg-sky-500/10 border border-sky-400/25 border-l-sky-400'
+                    }`}
+                  >
+                    <div className={`font-mono text-[10px] font-bold tracking-widest uppercase mb-1 ${isLight ? 'text-sky-700' : 'text-sky-400'}`}>
+                      STRUCTURAL &amp; ENGINEERING SYSTEM
+                    </div>
+                    <div className={`font-semibold text-sm ${isLight ? 'text-[#041c44]' : 'text-white'}`}>
+                      {activeProject.structuralSystem}
+                    </div>
                   </div>
                 )}
-                <div className="space-y-3">
-                  <h4 className="font-bold text-sm">BIM Execution Milestones</h4>
+
+                {/* Animated BIM Execution Milestones */}
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className={`font-bold text-sm ${isLight ? 'text-[#041c44]' : 'text-white'}`}>
+                      Execution Milestones
+                    </h4>
+                    <span className={`font-mono text-[10px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>
+                      VERIFIED PROGRESS
+                    </span>
+                  </div>
                   {(activeProject.timeline || []).map((t, i) => (
-                    <div key={i}>
-                      <div className="flex justify-between text-xs text-slate-300 mb-1">
-                        <span>{t.phase}</span>
-                        <strong className="font-mono text-sky-400">{t.pct}%</strong>
+                    <div
+                      key={i}
+                      className={`p-3 rounded-xl border ${
+                        isLight ? 'bg-slate-50 border-slate-200' : 'bg-white/[0.03] border-white/10'
+                      }`}
+                    >
+                      <div className="flex justify-between text-xs mb-1.5">
+                        <span className={`font-medium ${isLight ? 'text-slate-700' : 'text-slate-200'}`}>{t.phase}</span>
+                        <strong className={`font-mono ${isLight ? 'text-sky-700' : 'text-sky-400'}`}>{t.pct}%</strong>
                       </div>
-                      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full bg-gradient-to-r from-blue-600 to-sky-400" style={{ width: `${t.pct}%` }} />
+                      <div className={`h-1.5 rounded-full overflow-hidden ${isLight ? 'bg-slate-200' : 'bg-white/10'}`}>
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${t.pct}%` }}
+                          transition={{ duration: 0.65, delay: i * 0.08 }}
+                          className="h-full rounded-full bg-gradient-to-r from-blue-600 via-sky-400 to-amber-400"
+                        />
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="p-5 border-t border-slate-400/15">
+
+              {/* Footer Action */}
+              <div className={`p-5 border-t ${isLight ? 'bg-slate-50 border-slate-200' : 'bg-[#050810]/80 border-white/10'}`}>
                 <button
+                  type="button"
                   onClick={() => {
                     setContact((c) => ({
                       ...c,
@@ -1524,9 +1623,10 @@ export default function HomePage() {
                     setActiveProject(null);
                     document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm"
+                  className="group w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] text-slate-950 font-bold text-sm hover:brightness-105 transition shadow-[0_10px_28px_rgba(234,179,8,0.3)]"
                 >
-                  Request Similar Build &amp; BOQ
+                  <span>Request Similar Build &amp; BOQ</span>
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>
               </div>
             </motion.aside>
@@ -1550,7 +1650,9 @@ export default function HomePage() {
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed top-0 right-0 bottom-0 z-[80] w-[min(520px,96vw)] bg-[#080e1c] border-l border-amber-400/40 flex flex-col"
+              className={`fixed top-0 right-0 bottom-0 z-[80] w-[min(520px,96vw)] border-l flex flex-col ${
+                isLight ? 'bg-white text-slate-900 border-slate-200' : 'bg-[#080e1c] text-slate-100 border-amber-400/40'
+              }`}
             >
               <div className="p-5 border-b border-slate-400/15 flex items-center justify-between">
                 <div>
