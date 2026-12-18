@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
+import HeroCardStack from '../components/HeroCardStack';
 import XRaySlider from '../components/XRaySlider';
 import RadarMap from '../components/RadarMap';
 
@@ -462,19 +463,19 @@ export default function HomePage() {
         />
         <HeroCanvas blueprintMode={false} />
 
-        <div className="relative z-10 mx-auto w-[min(1360px,92vw)]">
+        <div className="relative z-10 mx-auto w-[min(1360px,92vw)] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.75 }}
-            className="max-w-5xl text-left flex flex-col items-start"
+            className="lg:col-span-7 min-w-0 text-left flex flex-col items-start"
           >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 font-mono text-[11px] font-semibold tracking-widest text-sky-400 mb-6">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#facc15]" />
               CIDA CS2 · ISO 9001:2015 · SRI LANKA
             </div>
 
-            <h1 className="w-full text-3xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] tracking-tight mb-6 text-white">
+            <h1 className="w-full text-3xl sm:text-5xl xl:text-[3.4rem] font-extrabold leading-[1.08] tracking-tight mb-6 text-white">
               <span className="block">ENGINEERING</span>
               <span className="inline-block pr-2 bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
                 TOMORROW&apos;S
@@ -482,7 +483,7 @@ export default function HomePage() {
               <span className="block">LANDMARKS.</span>
             </h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-2xl mb-9">
+            <p className="text-slate-300 text-base sm:text-lg max-w-xl mb-9">
               Ekvin Construction unites precision architectural engineering, turnkey mega-projects, and a next-generation heavy machinery fleet available for{' '}
               <strong className="text-white">instant rental or outright purchase</strong>.
             </p>
@@ -511,6 +512,24 @@ export default function HomePage() {
                 Request Consultation
               </a>
             </div>
+          </motion.div>
+
+          {/* Right Side: Interactive 3D Floating Project & Machinery Card Stack */}
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.8, delay: 0.15 }}
+            className="lg:col-span-5"
+          >
+            <HeroCardStack
+              projects={projects}
+              machinery={machinery}
+              onSelectProject={(proj) => setActiveProject(proj)}
+              onJumpMachinery={() => {
+                selectNavSection('machinery');
+                document.getElementById('machinery')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
           </motion.div>
         </div>
       </section>
