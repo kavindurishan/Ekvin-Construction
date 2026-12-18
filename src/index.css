@@ -150,14 +150,23 @@ body.light-mode section:not(#top) button.bg-gradient-to-r.from-amber-500 {
   color: #050810 !important;
 }
 
-/* Marquee Animation */
+/* Marquee Animations */
 @keyframes marqueeScroll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
 }
 
+@keyframes marqueeReverse {
+  0% { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
 .animate-marquee {
-  animation: marqueeScroll 30s linear infinite;
+  animation: marqueeScroll 26s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marqueeReverse 30s linear infinite;
 }
 
 /* Radar Pulse */
