@@ -67,10 +67,10 @@ export default function XRaySlider() {
             />
           </div>
 
-          <span className="absolute top-4 left-4 z-10 px-3 py-1 rounded-lg bg-[#021833]/90 border border-sky-400 text-sky-300 font-mono text-[11px] font-bold tracking-wider">
+          <span className="photo-badge absolute top-4 left-4 z-10 px-3 py-1 rounded-lg bg-[#021833]/90 border border-sky-400 text-sky-300 font-mono text-[11px] font-bold tracking-wider">
             CAD BLUEPRINT · BIM 4D
           </span>
-          <span className="absolute top-4 right-4 z-10 px-3 py-1 rounded-lg bg-[#050810]/85 border border-amber-400/60 text-amber-300 font-mono text-[11px] font-bold tracking-wider">
+          <span className="photo-badge absolute top-4 right-4 z-10 px-3 py-1 rounded-lg bg-[#050810]/85 border border-amber-400/60 text-amber-300 font-mono text-[11px] font-bold tracking-wider">
             AS-BUILT REALITY
           </span>
 
