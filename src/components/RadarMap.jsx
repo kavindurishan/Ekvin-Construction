@@ -59,7 +59,7 @@ export default function RadarMap() {
   const current = REGIONS.find((r) => r.id === activeId) || REGIONS[0];
 
   return (
-    <section id="footprint" className="py-24 bg-[#0b1120]/60 border-y border-slate-400/15">
+    <section id="footprint" className="theme-section-alt py-24 bg-[#0b1120]/60 border-y border-slate-400/15">
       <div className="mx-auto w-[min(1360px,92vw)]">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
           <div>
@@ -113,7 +113,7 @@ export default function RadarMap() {
             key={current.id}
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bp-card lg:col-span-7 p-8 rounded-3xl bg-[#0d1526]/85 border border-sky-400/35"
+            className="theme-card lg:col-span-7 p-8 rounded-3xl bg-[#0d1526]/85 border border-sky-400/35"
           >
             <div className="flex flex-wrap gap-2 mb-6">
               {REGIONS.map((r) => (
