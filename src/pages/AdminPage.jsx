@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -12,6 +12,8 @@ import {
   Upload,
   ArrowLeft,
   ShieldCheck,
+  Delete,
+  Lock,
   X
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api';
@@ -47,8 +49,9 @@ const EMPTY_MACHINE = {
 
 export default function AdminPage() {
   const [token, setToken] = useState(getAdminToken());
-  const [loginForm, setLoginForm] = useState({ username: 'admin', password: '' });
-  const [loginError, setLoginError] = useState('');
+  const [pin, setPin] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [pinChecking, setPinChecking] = useState(false);
 
   const [tab, setTab] = useState('projects'); // 'projects' | 'machinery' | 'inquiries'
   const [projects, setProjects] = useState([]);
@@ -72,7 +75,15 @@ export default function AdminPage() {
     setTimeout(() => setToast((p) => (p === msg ? '' : p)), 3000);
   }
 
-  async function loadAll() {
+  function notifyPublicTabs() {
+    if (typeof BroadcastChannel !== 'undefined') {
+      const bc = new BroadcastChannel('ekvin_live_sync');
+      bc.postMessage({ updated: Date.now() });
+      bc.close();
+    }
+  }
+
+  const loadAll = useCallback(async () => {
     try {
       const [p, m, inq] = await Promise.all([api.getProjects(), api.getMachinery(), api.getInquiries()]);
       setProjects(p);
@@ -86,27 +97,84 @@ export default function AdminPage() {
         showToast(err.message);
       }
     }
-  }
+  }, []);
 
   useEffect(() => {
-    if (token) loadAll();
-  }, [token]);
+    if (!token) return;
+    loadAll();
 
-  async function handleLogin(e) {
-    e.preventDefault();
-    setLoginError('');
+    // Real-time SSE so new inquiries & updates appear automatically in Admin
+    let es;
     try {
-      const res = await api.login(loginForm.username, loginForm.password);
+      es = new EventSource('/api/events');
+      es.onmessage = (e) => {
+        try {
+          const msg = JSON.parse(e.data);
+          if (msg.type === 'projects' || msg.type === 'machinery' || msg.type === 'inquiries') {
+            loadAll();
+          }
+        } catch {}
+      };
+    } catch {}
+
+    return () => es?.close();
+  }, [token, loadAll]);
+
+  const submitPin = useCallback(async (pinValue) => {
+    if (pinValue.length !== 6) return;
+    setPinChecking(true);
+    setPinError('');
+    try {
+      const res = await api.loginWithPin(pinValue);
       setAdminToken(res.token);
       setToken(res.token);
+      setPin('');
     } catch (err) {
-      setLoginError(err.message);
+      setPinError(err.message || 'Incorrect Security PIN');
+      setTimeout(() => setPin(''), 420);
+    } finally {
+      setPinChecking(false);
     }
-  }
+  }, []);
+
+  const handleDigit = useCallback(
+    (digit) => {
+      if (pinChecking) return;
+      setPinError('');
+      setPin((prev) => {
+        if (prev.length >= 6) return prev;
+        const next = prev + digit;
+        if (next.length === 6) {
+          setTimeout(() => submitPin(next), 80);
+        }
+        return next;
+      });
+    },
+    [pinChecking, submitPin]
+  );
+
+  // Keyboard support for PIN Pad
+  useEffect(() => {
+    if (token) return;
+    const onKeyDown = (e) => {
+      if (e.key >= '0' && e.key <= '9') {
+        handleDigit(e.key);
+      } else if (e.key === 'Backspace') {
+        setPin((p) => p.slice(0, -1));
+        setPinError('');
+      } else if (e.key === 'Escape') {
+        setPin('');
+        setPinError('');
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [token, handleDigit]);
 
   function handleLogout() {
     setAdminToken('');
     setToken('');
+    setPin('');
   }
 
   async function handleImageUpload(file, onSuccess) {
@@ -129,14 +197,15 @@ export default function AdminPage() {
     try {
       if (editingProjId) {
         await api.updateProject(editingProjId, projForm);
-        showToast('Project updated in MongoDB!');
+        showToast('Project updated & synced live!');
       } else {
         await api.createProject(projForm);
-        showToast('New project added to MongoDB!');
+        showToast('New project published live!');
       }
       setProjModalOpen(false);
       setEditingProjId(null);
       setProjForm(EMPTY_PROJECT);
+      notifyPublicTabs();
       loadAll();
     } catch (err) {
       showToast(err.message);
@@ -146,7 +215,8 @@ export default function AdminPage() {
   async function removeProject(id) {
     if (!window.confirm('Delete this project from MongoDB?')) return;
     await api.deleteProject(id);
-    showToast('Project deleted');
+    showToast('Project deleted & synced live');
+    notifyPublicTabs();
     loadAll();
   }
 
@@ -181,14 +251,15 @@ export default function AdminPage() {
     try {
       if (editingMachId) {
         await api.updateMachinery(editingMachId, payload);
-        showToast('Machinery updated in MongoDB!');
+        showToast('Machinery updated & synced live!');
       } else {
         await api.createMachinery(payload);
-        showToast('New machinery unit added to MongoDB!');
+        showToast('New machinery published live!');
       }
       setMachModalOpen(false);
       setEditingMachId(null);
       setMachForm(EMPTY_MACHINE);
+      notifyPublicTabs();
       loadAll();
     } catch (err) {
       showToast(err.message);
@@ -198,12 +269,13 @@ export default function AdminPage() {
   async function removeMachine(id) {
     if (!window.confirm('Delete this machinery unit from MongoDB?')) return;
     await api.deleteMachinery(id);
-    showToast('Machinery deleted');
+    showToast('Machinery deleted & synced live');
+    notifyPublicTabs();
     loadAll();
   }
 
   // ========================================================================
-  // LOGIN VIEW
+  // 6-DIGIT SECURITY PIN LOCK SCREEN
   // ========================================================================
   if (!token) {
     return (
@@ -211,59 +283,103 @@ export default function AdminPage() {
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md p-8 rounded-3xl bg-[#0b1120] border border-sky-400/30 shadow-2xl"
+          className="w-full max-w-sm p-8 rounded-3xl bg-[#0b1120] border border-sky-400/30 shadow-[0_30px_80px_rgba(0,0,0,0.7)]"
         >
-          <div className="flex justify-center mb-6">
+          <div className="flex justify-center mb-5">
             <img
               src="/assets/logo/ekvin-logo.png"
               alt="Ekvin Construction"
-              className="h-14 w-auto [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_12px_rgba(56,189,248,0.45))]"
+              className="h-12 w-auto [filter:brightness(1.45)_contrast(1.08)_drop-shadow(0_0_12px_rgba(56,189,248,0.45))]"
             />
           </div>
+
           <div className="text-center mb-6">
             <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-sky-400 mb-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> EKVIN COMMAND ADMIN
+              <Lock className="w-3.5 h-3.5" /> RESTRICTED COMMAND ACCESS
             </span>
-            <h1 className="text-2xl font-extrabold">Admin Portal Sign In</h1>
+            <h1 className="text-2xl font-extrabold">Enter 6-Digit PIN</h1>
           </div>
 
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block font-mono text-[11px] text-slate-400 mb-1">USERNAME</label>
-              <input
-                required
-                value={loginForm.username}
-                onChange={(e) => setLoginForm({ ...loginForm, username: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-[#050810] border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
-              />
-            </div>
-            <div>
-              <label className="block font-mono text-[11px] text-slate-400 mb-1">PASSWORD</label>
-              <input
-                required
-                type="password"
-                value={loginForm.password}
-                onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                placeholder="Enter admin password"
-                className="w-full px-4 py-3 rounded-xl bg-[#050810] border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
-              />
-            </div>
+          {/* 6 PIN Dots */}
+          <motion.div
+            animate={pinError ? { x: [-8, 8, -6, 6, 0] } : { x: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex justify-center gap-3 mb-5"
+          >
+            {[0, 1, 2, 3, 4, 5].map((idx) => {
+              const filled = idx < pin.length;
+              return (
+                <div
+                  key={idx}
+                  className={`w-11 h-12 rounded-xl border flex items-center justify-center font-mono text-xl font-bold transition-all ${
+                    pinError
+                      ? 'border-rose-500 bg-rose-500/15 text-rose-400'
+                      : filled
+                        ? 'border-sky-400 bg-sky-500/20 text-white shadow-[0_0_15px_rgba(14,165,233,0.35)]'
+                        : 'border-slate-400/20 bg-[#050810] text-slate-600'
+                  }`}
+                >
+                  {filled ? '●' : ''}
+                </div>
+              );
+            })}
+          </motion.div>
 
-            {loginError && <div className="text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 p-3 rounded-xl">{loginError}</div>}
+          {pinError && (
+            <div className="text-center text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 py-2 px-3 rounded-xl mb-4">
+              {pinError}
+            </div>
+          )}
 
+          {/* Interactive Numeric Keypad */}
+          <div className="grid grid-cols-3 gap-2.5 mb-6">
+            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+              <button
+                key={d}
+                type="button"
+                disabled={pinChecking}
+                onClick={() => handleDigit(d)}
+                className="h-14 rounded-2xl bg-[#050810] border border-slate-400/15 hover:border-sky-400/60 hover:bg-sky-500/10 active:scale-95 font-display text-xl font-bold text-white transition-all"
+              >
+                {d}
+              </button>
+            ))}
             <button
-              type="submit"
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-bold text-sm hover:brightness-110 transition"
+              type="button"
+              onClick={() => {
+                setPin('');
+                setPinError('');
+              }}
+              className="h-14 rounded-2xl bg-white/[0.03] border border-slate-400/15 hover:border-amber-400/50 font-mono text-xs text-slate-400 hover:text-amber-300 transition"
             >
-              Access MongoDB Dashboard
+              CLR
             </button>
-          </form>
+            <button
+              type="button"
+              disabled={pinChecking}
+              onClick={() => handleDigit('0')}
+              className="h-14 rounded-2xl bg-[#050810] border border-slate-400/15 hover:border-sky-400/60 hover:bg-sky-500/10 active:scale-95 font-display text-xl font-bold text-white transition-all"
+            >
+              0
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPin((p) => p.slice(0, -1));
+                setPinError('');
+              }}
+              className="h-14 rounded-2xl bg-white/[0.03] border border-slate-400/15 hover:border-rose-400/50 flex items-center justify-center text-slate-400 hover:text-rose-300 transition"
+              aria-label="Backspace"
+            >
+              <Delete className="w-5 h-5" />
+            </button>
+          </div>
 
-          <div className="mt-6 pt-5 border-t border-slate-400/15 flex items-center justify-between text-xs text-slate-400">
+          <div className="pt-4 border-t border-slate-400/15 flex items-center justify-between text-xs text-slate-400">
             <Link to="/" className="hover:text-sky-400 inline-flex items-center gap-1">
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to Website
+              <ArrowLeft className="w-3.5 h-3.5" /> Website
             </Link>
-            <span className="font-mono text-[10px] text-slate-500">Default: admin / ekvin2026</span>
+            <span className="font-mono text-[10px] text-slate-500">Type on keyboard or tap</span>
           </div>
         </motion.div>
       </div>
