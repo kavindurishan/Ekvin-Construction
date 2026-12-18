@@ -172,6 +172,15 @@ body.light-mode section:not(#top) a.bg-gradient-to-r.from-amber-500 {
   color: #050810 !important;
 }
 
+/* Hide Scrollbar cleanly while keeping smooth scrolling */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Marquee Animations */
 @keyframes marqueeScroll {
   0% { transform: translateX(0); }
