@@ -1,0 +1,12 @@
+{
+  "name": "ekvin-construction",
+  "version": "1.0.0",
+  "description": "Ekvin Construction — Architectural Engineering, Projects & Heavy Machinery Rent/Sales",
+  "private": true,
+  "scripts": {
+    "dev": "npx -y http-server -p 5175 -c-1 -o",
+    "start": "npx -y http-server -p 5175 -c-1",
+    "sync": "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/auto-commit-push.ps1",
+    "watch:git": "powershell -NoProfile -ExecutionPolicy Bypass -File .agents/scripts/watch-and-push.ps1"
+  }
+}
