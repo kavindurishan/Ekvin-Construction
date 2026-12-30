@@ -27,6 +27,7 @@ import {
   Download
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api';
+import { formatSLPhone, isValidSLPhone, normalizeSLToWhatsApp } from '../utils/slPhone';
 
 const EMPTY_PROJECT = {
   title: '',
@@ -80,8 +81,7 @@ const DEFAULT_SITE_DETAILS = {
   companyProfileUrl: '',
   companyProfileName: 'Ekvin-Construction-Company-Profile.pdf',
   facebookUrl: '',
-  linkedinUrl: '',
-  instagramUrl: ''
+  tiktokUrl: ''
 };
 
 const INPUT_CLASS =
@@ -932,42 +932,82 @@ export default function AdminPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      WhatsApp Number (Digits Only)
+                      WhatsApp Number (SL Format)
                     </label>
-                    <input
-                      required
-                      placeholder="94778904422"
-                      value={siteForm.whatsappNumber || ''}
-                      onChange={(e) => setSiteForm({ ...siteForm, whatsappNumber: e.target.value })}
-                      className={INPUT_CLASS}
-                    />
+                    <div className="relative">
+                      <input
+                        required
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="94778904422 or 0778904422"
+                        value={siteForm.whatsappNumber || ''}
+                        onChange={(e) =>
+                          setSiteForm({
+                            ...siteForm,
+                            whatsappNumber: formatSLPhone(e.target.value, { digitsOnly: true })
+                          })
+                        }
+                        className={`${INPUT_CLASS} pr-9 ${
+                          isValidSLPhone(siteForm.whatsappNumber) ? 'border-emerald-500 focus:border-emerald-500' : ''
+                        }`}
+                      />
+                      {isValidSLPhone(siteForm.whatsappNumber) && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      )}
+                    </div>
                   </div>
                   <div>
                     <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                       WhatsApp Display Label
                     </label>
-                    <input
-                      required
-                      placeholder="+94 77 890 4422"
-                      value={siteForm.whatsappDisplay || ''}
-                      onChange={(e) => setSiteForm({ ...siteForm, whatsappDisplay: e.target.value })}
-                      className={INPUT_CLASS}
-                    />
+                    <div className="relative">
+                      <input
+                        required
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="+94 77 890 4422"
+                        value={siteForm.whatsappDisplay || ''}
+                        onChange={(e) =>
+                          setSiteForm({
+                            ...siteForm,
+                            whatsappDisplay: formatSLPhone(e.target.value),
+                            whatsappNumber: isValidSLPhone(e.target.value)
+                              ? normalizeSLToWhatsApp(e.target.value)
+                              : siteForm.whatsappNumber
+                          })
+                        }
+                        className={`${INPUT_CLASS} pr-9 ${
+                          isValidSLPhone(siteForm.whatsappDisplay) ? 'border-emerald-500 focus:border-emerald-500' : ''
+                        }`}
+                      />
+                      {isValidSLPhone(siteForm.whatsappDisplay) && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      )}
+                    </div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      General Hotline
+                      General Hotline (SL Format)
                     </label>
-                    <input
-                      required
-                      placeholder="+94 11 245 8890"
-                      value={siteForm.hotline || ''}
-                      onChange={(e) => setSiteForm({ ...siteForm, hotline: e.target.value })}
-                      className={INPUT_CLASS}
-                    />
+                    <div className="relative">
+                      <input
+                        required
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="+94 11 245 8890"
+                        value={siteForm.hotline || ''}
+                        onChange={(e) => setSiteForm({ ...siteForm, hotline: formatSLPhone(e.target.value) })}
+                        className={`${INPUT_CLASS} pr-9 ${
+                          isValidSLPhone(siteForm.hotline) ? 'border-emerald-500 focus:border-emerald-500' : ''
+                        }`}
+                      />
+                      {isValidSLPhone(siteForm.hotline) && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      )}
+                    </div>
                   </div>
                   <div>
                     <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
@@ -1056,7 +1096,7 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                       Facebook URL
@@ -1070,27 +1110,19 @@ export default function AdminPage() {
                   </div>
                   <div>
                     <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      LinkedIn URL
+                      TikTok URL
                     </label>
                     <input
-                      placeholder="https://linkedin.com/..."
-                      value={siteForm.linkedinUrl || ''}
-                      onChange={(e) => setSiteForm({ ...siteForm, linkedinUrl: e.target.value })}
-                      className={INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                      Instagram URL
-                    </label>
-                    <input
-                      placeholder="https://instagram.com/..."
-                      value={siteForm.instagramUrl || ''}
-                      onChange={(e) => setSiteForm({ ...siteForm, instagramUrl: e.target.value })}
+                      placeholder="https://tiktok.com/@..."
+                      value={siteForm.tiktokUrl || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, tiktokUrl: e.target.value })}
                       className={INPUT_CLASS}
                     />
                   </div>
                 </div>
+                <p className="text-[11px] text-slate-400">
+                  Footer displays Facebook, WhatsApp (linked to WhatsApp Number above), and TikTok.
+                </p>
               </div>
             </div>
 
