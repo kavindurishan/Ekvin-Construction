@@ -1347,7 +1347,9 @@ export default function HomePage() {
             <form onSubmit={handleContactSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Full Name</label>
+                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">
+                    Full Name <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     required
                     value={contact.name}
@@ -1390,7 +1392,9 @@ export default function HomePage() {
                   )}
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Email Address</label>
+                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">
+                    Email Address <span className="text-rose-500">*</span>
+                  </label>
                   <input
                     required
                     type="email"
@@ -1401,7 +1405,9 @@ export default function HomePage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Inquiry Category</label>
+                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">
+                    Inquiry Category <span className="text-rose-500">*</span>
+                  </label>
                   <select
                     required
                     value={contact.type}
@@ -1418,7 +1424,7 @@ export default function HomePage() {
 
               <div>
                 <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">
-                  Project Scope or Machinery Requirements
+                  Project Scope or Machinery Requirements <span className="text-rose-500">*</span>
                 </label>
                 <textarea
                   required
