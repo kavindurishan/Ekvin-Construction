@@ -15,6 +15,7 @@ const siteSettingsSchema = new mongoose.Schema(
     companyProfileUrl: { type: String, default: '' },
     companyProfileName: { type: String, default: 'Ekvin-Construction-Company-Profile.pdf' },
     facebookUrl: { type: String, default: '' },
+    tiktokUrl: { type: String, default: '' },
     linkedinUrl: { type: String, default: '' },
     instagramUrl: { type: String, default: '' }
   },
