@@ -12,8 +12,6 @@ import {
   Facebook,
   Linkedin,
   Instagram,
-  Sun,
-  Moon,
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
@@ -56,22 +54,13 @@ export default function HomePage() {
   const [machinery, setMachinery] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [theme, setTheme] = useState(() => localStorage.getItem('ekvin_theme') || 'dark');
   const [elevation, setElevation] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
   const [mobileMenu, setMobileMenu] = useState(false);
   const navLockUntilRef = useRef(0);
 
-  const isLight = theme === 'light';
-
-  function toggleTheme() {
-    setTheme((prev) => {
-      const next = prev === 'dark' ? 'light' : 'dark';
-      localStorage.setItem('ekvin_theme', next);
-      return next;
-    });
-  }
+  const isLight = true;
 
   function selectNavSection(id) {
     navLockUntilRef.current = Date.now() + 750;
@@ -170,11 +159,11 @@ export default function HomePage() {
     };
   }, [fetchLiveData]);
 
-  // Sync Dark / Light mode class on body
+  // Ensure Light mode class is active on body
   useEffect(() => {
-    document.body.classList.toggle('light-mode', isLight);
+    document.body.classList.add('light-mode');
     return () => document.body.classList.remove('light-mode');
-  }, [isLight]);
+  }, []);
 
   // Scroll & Escape Key
   useEffect(() => {
@@ -408,8 +397,8 @@ export default function HomePage() {
             />
           </motion.a>
 
-          {/* Right 3 Nav Links + Dark/Light Toggle */}
-          <div className="flex items-center justify-end lg:justify-between gap-4 pl-0 lg:pl-6">
+          {/* Right 3 Nav Links + Mobile Menu Button */}
+          <div className="flex items-center justify-end lg:justify-start gap-4 pl-0 lg:pl-6">
             <nav className="hidden lg:flex items-center gap-8">
               {NAV_ITEMS.slice(3).map((item) => {
                 const isActive = activeSection === item.id;
@@ -442,44 +431,16 @@ export default function HomePage() {
               })}
             </nav>
 
-            <div className="flex items-center gap-2">
-              {/* Dark / Light Mode Toggle */}
-              <motion.button
-                type="button"
-                whileTap={{ scale: 0.92 }}
-                onClick={toggleTheme}
-                aria-label="Toggle dark and light mode"
-                title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${
-                  isLight && scrolled
-                    ? 'bg-slate-100 border-slate-300 text-slate-800 hover:border-sky-500'
-                    : 'bg-slate-900/70 border-sky-400/25 text-slate-100 hover:border-sky-400'
-                }`}
-              >
-                {isLight ? (
-                  <>
-                    <Moon className="w-3.5 h-3.5 text-sky-500" />
-                    <span className="hidden xl:inline">Dark</span>
-                  </>
-                ) : (
-                  <>
-                    <Sun className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="hidden xl:inline">Light</span>
-                  </>
-                )}
-              </motion.button>
-
-              <button
-                type="button"
-                onClick={() => setMobileMenu((m) => !m)}
-                aria-label="Toggle menu"
-                className={`lg:hidden p-2 rounded-xl border ${
-                  isLight && scrolled ? 'bg-slate-100 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-400/20 text-white'
-                }`}
-              >
-                {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => setMobileMenu((m) => !m)}
+              aria-label="Toggle menu"
+              className={`lg:hidden p-2 rounded-xl border ${
+                isLight && scrolled ? 'bg-slate-100 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-400/20 text-white'
+              }`}
+            >
+              {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
 
