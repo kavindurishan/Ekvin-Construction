@@ -129,147 +129,163 @@ export const SEED_PROJECTS = [
 
 export const SEED_MACHINERY = [
   {
-    name: 'CAT 320 GC Hydraulic Excavator',
-    brand: 'Caterpillar · 2024',
-    category: 'Earthmoving',
+    name: 'Caterpillar 320D Hydraulic Excavator',
+    brand: 'Caterpillar · Fleet Ready',
+    category: 'Excavator',
     modes: ['rent', 'buy'],
-    availability: 'Available Today',
-    condition: 'Low-Hour Certified (1,120 hrs)',
-    image: '/assets/images/machine-excavator.jpg',
-    rentDailyLKR: 78000,
-    rentMonthlyLKR: 1850000,
-    buyPriceLKR: 48500000,
-    specs: [
-      { label: 'Engine Power', value: '146 HP', pct: 76 },
-      { label: 'Op. Weight', value: '20.5 Ton', pct: 82 },
-      { label: 'Dig Depth', value: '6.72 m', pct: 88 }
-    ],
+    availability: 'Available',
+    condition: 'Fleet Ready · Certified Unit',
+    image: '/assets/images/machinery/cat-320d.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
     details: {
-      weight: '20,500 kg',
-      power: '146 HP (109 kW)',
-      capacity: '1.19 m³ Bucket',
-      fuel: 'Smart Eco Diesel',
-      operatorIncluded: 'Optional (+LKR 8,500/day)'
+      weight: '21,500 kg (21.5 Ton)',
+      power: 'Cat C6.4 ACERT (140 HP)',
+      capacity: '',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Included'
     }
   },
   {
-    name: 'Liebherr LTM 1090 Mobile Crane',
-    brand: 'Liebherr · 2023',
-    category: 'Heavy Lifting',
+    name: 'Komatsu PC200-8 Heavy Excavator',
+    brand: 'Komatsu · High Demand',
+    category: 'Excavator',
     modes: ['rent', 'buy'],
-    availability: 'Available Today',
-    condition: 'Factory Inspected · Certified Boom',
-    image: '/assets/images/machine-crane.jpg',
-    rentDailyLKR: 195000,
-    rentMonthlyLKR: 4600000,
-    buyPriceLKR: 165000000,
-    specs: [
-      { label: 'Max Lift', value: '90 Ton', pct: 95 },
-      { label: 'Boom Reach', value: '60.0 m', pct: 92 },
-      { label: 'Engine Power', value: '449 HP', pct: 96 }
-    ],
+    availability: 'Available',
+    condition: 'High Demand · Fleet Ready',
+    image: '/assets/images/machinery/komatsu-pc200.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
     details: {
-      weight: '48,000 kg',
-      power: '449 HP (330 kW)',
-      capacity: '90 Metric Tons',
-      fuel: '6-Cyl Turbo Diesel',
-      operatorIncluded: 'Certified Crane Operator Included'
+      weight: '20,000 kg (20 Ton)',
+      power: 'Komatsu SAA6D107E-1 (148 HP)',
+      capacity: '',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Included'
     }
   },
   {
-    name: 'Komatsu D65EX-18 Crawler Dozer',
-    brand: 'Komatsu · 2024',
-    category: 'Earthmoving',
+    name: 'Sakai SV512D Vibratory Road Roller',
+    brand: 'Sakai · Asphalt & Soil Compaction',
+    category: 'Roller',
     modes: ['rent', 'buy'],
-    availability: 'Ready for Dispatch',
-    condition: 'Brand New & Fleet Units',
-    image: '/assets/images/machine-dozer.jpg',
-    rentDailyLKR: 92000,
-    rentMonthlyLKR: 2200000,
-    buyPriceLKR: 64000000,
-    specs: [
-      { label: 'Engine Power', value: '217 HP', pct: 85 },
-      { label: 'Op. Weight', value: '21.8 Ton', pct: 86 },
-      { label: 'Blade Cap.', value: '5.61 m³', pct: 90 }
-    ],
+    availability: 'Available',
+    condition: 'Asphalt & Soil Compaction',
+    image: '/assets/images/machinery/sakai-sv512d.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
     details: {
-      weight: '21,840 kg',
-      power: '217 HP (162 kW)',
-      capacity: '5.61 m³ SIGMADOZER',
-      fuel: 'SAA6D114E-6 Diesel',
-      operatorIncluded: 'Optional (+LKR 9,000/day)'
+      weight: '10,500 kg (10.5 Ton)',
+      power: 'Isuzu 4BG1T Turbo',
+      capacity: '',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Included'
     }
   },
   {
-    name: 'Volvo L120H Wheel Loader',
-    brand: 'Volvo CE · 2024',
-    category: 'Material Handling',
+    name: 'JCB 3DX Super 4WD Backhoe Loader',
+    brand: 'JCB · 2021',
+    category: 'Backhoe',
     modes: ['rent', 'buy'],
-    availability: 'Available Today',
-    condition: 'Showroom Grade · Warranty',
-    image: '/assets/images/machine-loader.jpg',
-    rentDailyLKR: 68000,
-    rentMonthlyLKR: 1620000,
-    buyPriceLKR: 52000000,
-    specs: [
-      { label: 'Engine Power', value: '272 HP', pct: 88 },
-      { label: 'Op. Weight', value: '20.0 Ton', pct: 80 },
-      { label: 'Bucket Cap.', value: '3.6 m³', pct: 84 }
-    ],
+    availability: 'Available',
+    condition: 'For Rent / Sale · 2021 Spec',
+    image: '/assets/images/machinery/jcb-3dx.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
     details: {
-      weight: '20,100 kg',
-      power: '272 HP (200 kW)',
-      capacity: '3.6 m³ General Purpose',
-      fuel: 'Volvo D8J Stage V',
-      operatorIncluded: 'Optional (+LKR 8,000/day)'
+      weight: '7,460 kg',
+      power: 'JCB 448 Diesel (92 HP)',
+      capacity: '',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Optional'
     }
   },
   {
-    name: 'JCB 3CX Eco Backhoe Loader',
-    brand: 'JCB · 2025',
-    category: 'Utility & Urban',
+    name: 'Isuzu Giga 10-Wheeler Tipper Truck',
+    brand: 'Isuzu · Aggregate Haulage',
+    category: 'Truck',
     modes: ['rent', 'buy'],
-    availability: '6 Units In Stock',
-    condition: 'Brand New 2025 Spec',
-    image: '/assets/images/machine-backhoe.jpg',
-    rentDailyLKR: 36000,
-    rentMonthlyLKR: 820000,
-    buyPriceLKR: 24500000,
-    specs: [
-      { label: 'Engine Power', value: '92 HP', pct: 62 },
-      { label: 'Op. Weight', value: '8.1 Ton', pct: 55 },
-      { label: 'Dig Depth', value: '5.46 m', pct: 74 }
-    ],
+    availability: 'Available',
+    condition: 'Aggregate Haulage · 18 CBM',
+    image: '/assets/images/machinery/isuzu-tipper.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
     details: {
-      weight: '8,135 kg',
-      power: '92 HP (68.6 kW)',
-      capacity: '1.0 m³ Shovel / 4WD',
-      fuel: 'EcoMAX High-Efficiency',
-      operatorIncluded: 'Optional (+LKR 6,500/day)'
+      weight: '18 Cubic Meters (CBM) Box',
+      power: 'Isuzu 6WF1 Turbocharged Diesel',
+      capacity: '18 CBM',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Included'
     }
   },
   {
-    name: 'BOMAG BW 211 D-5 Soil Compactor',
-    brand: 'BOMAG · 2024',
-    category: 'Road & Compaction',
-    modes: ['rent', 'buy'],
-    availability: 'Available Today',
-    condition: 'Road-Ready Certified',
-    image: '/assets/images/machine-roller.jpg',
-    rentDailyLKR: 48000,
-    rentMonthlyLKR: 1120000,
-    buyPriceLKR: 31000000,
-    specs: [
-      { label: 'Engine Power', value: '130 HP', pct: 72 },
-      { label: 'Op. Weight', value: '11.2 Ton', pct: 68 },
-      { label: 'Drum Width', value: '2.13 m', pct: 86 }
-    ],
+    name: 'Caterpillar 140K Motor Grader',
+    brand: 'Caterpillar · Road Leveling',
+    category: 'Specialized',
+    modes: ['rent'],
+    availability: 'Reserved',
+    condition: 'Road Leveling · Precision Grader',
+    image: '/assets/images/machinery/cat-grader.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
     details: {
-      weight: '11,200 kg',
-      power: '130 HP (95 kW)',
-      capacity: '236 kN Centrifugal Force',
-      fuel: 'Deutz TCD 3.6 Diesel',
-      operatorIncluded: 'Optional (+LKR 7,000/day)'
+      weight: '17,500 kg',
+      power: 'Cat C7 ACERT (190 HP)',
+      capacity: '',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Included'
+    }
+  },
+  {
+    name: 'Bomag BW211 D-4 Heavy Soil Compactor',
+    brand: 'BOMAG · 2020',
+    category: 'Roller',
+    modes: ['buy'],
+    availability: 'Available',
+    condition: 'FOR SALE · 2020 Model',
+    image: '/assets/images/machinery/bomag-compactor.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
+    details: {
+      weight: '11,200 kg (11.2 Ton)',
+      power: 'Deutz Turbo Diesel',
+      capacity: '',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Not Included'
+    }
+  },
+  {
+    name: 'Sany 37m Truck-Mounted Concrete Pump',
+    brand: 'SANY · High-Rise Ready',
+    category: 'Specialized',
+    modes: ['rent'],
+    availability: 'Available',
+    condition: 'High-Rise Ready · 37m Reach',
+    image: '/assets/images/machinery/concrete-pump.jpg',
+    rentDailyLKR: 0,
+    rentMonthlyLKR: 0,
+    buyPriceLKR: 0,
+    specs: [],
+    details: {
+      weight: '37m Reach / 140 m³/h',
+      power: 'Heavy Duty Chassis',
+      capacity: '37 Meter Reach',
+      fuel: 'Diesel',
+      operatorIncluded: 'Operator Included'
     }
   }
 ];
