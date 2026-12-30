@@ -24,7 +24,6 @@ import {
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
-import HeroCardStack from '../components/HeroCardStack';
 import XRaySlider from '../components/XRaySlider';
 import RadarMap from '../components/RadarMap';
 
@@ -341,39 +340,21 @@ export default function HomePage() {
       </AnimatePresence>
 
       {/* ====================================================================
-          NAVBAR (Clean Frameless Logo + Instant Yellow Active Underline + Dark/Light Toggle)
+          NAVBAR (Centered Logo + Symmetric Split Nav + Dark/Light Toggle)
           ==================================================================== */}
       <header
         className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
           scrolled
             ? isLight
-              ? 'h-[82px] bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm'
-              : 'h-[82px] bg-[#090f1d]/88 backdrop-blur-xl border-b border-slate-400/15'
-            : 'h-24 sm:h-[104px] bg-transparent'
+              ? 'h-[80px] bg-white/90 backdrop-blur-xl border-b border-slate-200 shadow-sm'
+              : 'h-[80px] bg-[#060b16]/88 backdrop-blur-xl border-b border-sky-400/15'
+            : 'h-24 sm:h-[100px] bg-gradient-to-b from-[#050810]/75 via-[#050810]/30 to-transparent'
         }`}
       >
-        <div className="mx-auto w-[min(1360px,92vw)] h-full flex items-center justify-between gap-4">
-          <motion.a
-            href="#top"
-            onClick={() => selectNavSection('top')}
-            initial={{ opacity: 0, x: -18, scale: 0.92 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            whileHover={{ scale: 1.07, rotate: -0.8 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
-            className="inline-flex items-center shrink-0"
-          >
-            <img
-              src={isLight && scrolled ? '/assets/logo/ekvin-logo.png' : '/assets/logo/ekvin-logo-light.png'}
-              alt="Ekvin Construction"
-              className={`no-blueprint w-auto object-contain transition-all duration-300 ${
-                isLight && scrolled ? '' : 'ekvin-logo-animated'
-              } ${scrolled ? 'h-14 sm:h-16' : 'h-16 sm:h-[76px]'}`}
-            />
-          </motion.a>
-
-          <nav className="hidden lg:flex items-center gap-7">
-            {NAV_ITEMS.map((item) => {
+        <div className="mx-auto w-[min(1380px,94vw)] h-full grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+          {/* Left 3 Nav Links (Desktop) */}
+          <nav className="hidden lg:flex items-center justify-end gap-8 pr-6">
+            {NAV_ITEMS.slice(0, 3).map((item) => {
               const isActive = activeSection === item.id;
               const useDarkText = isLight && scrolled;
               return (
@@ -396,7 +377,7 @@ export default function HomePage() {
                     <motion.span
                       layoutId="activeNavUnderline"
                       transition={{ duration: 0.16, ease: 'easeOut' }}
-                      className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 shadow-[0_0_10px_rgba(250,204,21,0.75)]"
+                      className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-gradient-to-r from-sky-400 via-blue-400 to-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.85)]"
                     />
                   )}
                 </a>
@@ -404,42 +385,101 @@ export default function HomePage() {
             })}
           </nav>
 
-          <div className="flex items-center gap-2.5">
-            {/* Dark / Light Mode Toggle */}
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.92 }}
-              onClick={toggleTheme}
-              aria-label="Toggle dark and light mode"
-              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full border text-xs font-semibold transition-all ${
-                isLight && scrolled
-                  ? 'bg-slate-100 border-slate-300 text-slate-800 hover:border-sky-500'
-                  : 'bg-slate-900/70 border-slate-400/25 text-slate-100 hover:border-amber-400'
-              }`}
-            >
-              {isLight ? (
-                <>
-                  <Moon className="w-4 h-4 text-sky-500" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              ) : (
-                <>
-                  <Sun className="w-4 h-4 text-amber-400" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              )}
-            </motion.button>
+          {/* Mobile Left Spacer so Logo Stays Centered on Mobile */}
+          <div className="lg:hidden" />
 
-            <button
-              type="button"
-              onClick={() => setMobileMenu((m) => !m)}
-              className={`lg:hidden p-2 rounded-xl border ${
-                isLight && scrolled ? 'bg-slate-100 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-400/20 text-white'
-              }`}
-            >
-              {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
+          {/* Dead-Center Frameless Brand Logo */}
+          <motion.a
+            href="#top"
+            onClick={() => selectNavSection('top')}
+            initial={{ opacity: 0, y: -10, scale: 0.92 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            whileHover={{ scale: 1.07 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+            className="inline-flex items-center justify-center shrink-0"
+          >
+            <img
+              src={isLight && scrolled ? '/assets/logo/ekvin-logo.png' : '/assets/logo/ekvin-logo-light.png'}
+              alt="Ekvin Construction"
+              className={`no-blueprint w-auto object-contain transition-all duration-300 ${
+                isLight && scrolled ? '' : 'ekvin-logo-animated'
+              } ${scrolled ? 'h-12 sm:h-14' : 'h-14 sm:h-[68px]'}`}
+            />
+          </motion.a>
+
+          {/* Right 3 Nav Links + Dark/Light Toggle */}
+          <div className="flex items-center justify-end lg:justify-between gap-4 pl-0 lg:pl-6">
+            <nav className="hidden lg:flex items-center gap-8">
+              {NAV_ITEMS.slice(3).map((item) => {
+                const isActive = activeSection === item.id;
+                const useDarkText = isLight && scrolled;
+                return (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={() => selectNavSection(item.id)}
+                    className={`relative py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+                      isActive
+                        ? useDarkText
+                          ? 'text-[#041c44] font-semibold'
+                          : 'text-white font-semibold'
+                        : useDarkText
+                          ? 'text-slate-600 hover:text-[#041c44]'
+                          : 'text-slate-300 hover:text-white'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavUnderline"
+                        transition={{ duration: 0.16, ease: 'easeOut' }}
+                        className="absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full bg-gradient-to-r from-sky-400 via-blue-400 to-sky-300 shadow-[0_0_12px_rgba(56,189,248,0.85)]"
+                      />
+                    )}
+                  </a>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              {/* Dark / Light Mode Toggle */}
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.92 }}
+                onClick={toggleTheme}
+                aria-label="Toggle dark and light mode"
+                title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${
+                  isLight && scrolled
+                    ? 'bg-slate-100 border-slate-300 text-slate-800 hover:border-sky-500'
+                    : 'bg-slate-900/70 border-sky-400/25 text-slate-100 hover:border-sky-400'
+                }`}
+              >
+                {isLight ? (
+                  <>
+                    <Moon className="w-3.5 h-3.5 text-sky-500" />
+                    <span className="hidden xl:inline">Dark</span>
+                  </>
+                ) : (
+                  <>
+                    <Sun className="w-3.5 h-3.5 text-amber-400" />
+                    <span className="hidden xl:inline">Light</span>
+                  </>
+                )}
+              </motion.button>
+
+              <button
+                type="button"
+                onClick={() => setMobileMenu((m) => !m)}
+                aria-label="Toggle menu"
+                className={`lg:hidden p-2 rounded-xl border ${
+                  isLight && scrolled ? 'bg-slate-100 border-slate-300 text-slate-900' : 'bg-slate-900/80 border-slate-400/20 text-white'
+                }`}
+              >
+                {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -465,7 +505,7 @@ export default function HomePage() {
                       setMobileMenu(false);
                     }}
                     className={`py-1.5 transition ${
-                      isActive ? 'text-amber-400 font-bold border-l-2 border-amber-400 pl-3' : 'hover:text-sky-400 pl-3'
+                      isActive ? 'text-sky-400 font-bold border-l-2 border-sky-400 pl-3' : 'hover:text-sky-400 pl-3'
                     }`}
                   >
                     {item.label}
@@ -478,110 +518,134 @@ export default function HomePage() {
       </header>
 
       {/* ====================================================================
-          HERO SECTION (Clean Full-Bleed Architectural Hero)
+          HERO SECTION — CONCEPT 4 (BLUEPRINT-TO-REALITY MORPH + LIQUID BLUE METALLIC SWEEP)
           ==================================================================== */}
-      <section id="top" className="relative min-h-screen flex items-center pt-28 pb-16 overflow-hidden text-white">
-        <div className="absolute inset-0 z-0">
+      <section id="top" className="relative min-h-screen flex flex-col justify-center items-center pt-28 pb-20 overflow-hidden text-white">
+        {/* Base Layer: Hyper-Real Architectural Twilight Backdrop (Slow Ken Burns Motion) */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
           <img
             src="/assets/images/hero.jpg"
             alt="Ekvin Construction Colombo Skyscraper"
-            className="w-full h-full object-cover brightness-[0.55] contrast-[1.08] scale-105"
+            className="hero-ken-burns w-full h-full object-cover brightness-[0.52] contrast-[1.1]"
           />
         </div>
+
+        {/* Left-Half CAD Blueprint Wireframe Morph Layer */}
+        <div className="hero-blueprint-mask absolute inset-0 z-[1] overflow-hidden pointer-events-none">
+          <img
+            src="/assets/images/hero.jpg"
+            alt=""
+            aria-hidden="true"
+            className="hero-ken-burns w-full h-full object-cover opacity-85"
+            style={{
+              filter: 'grayscale(100%) contrast(1.35) brightness(0.7) sepia(100%) hue-rotate(176deg) saturate(3.6)'
+            }}
+          />
+          <div className="hero-blueprint-grid absolute inset-0" />
+        </div>
+
+        {/* Luminous Electric-Blue Vertical Morph Atmosphere + Obsidian Vignette */}
         <div
-          className="absolute inset-0 z-[1]"
+          className="absolute inset-0 z-[2] pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 75% 28%, rgba(14,165,233,0.22), transparent 52%), linear-gradient(180deg, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.45) 45%, rgba(5,8,16,0.96) 100%), linear-gradient(90deg, rgba(5,8,16,0.9) 0%, rgba(5,8,16,0.45) 55%, rgba(5,8,16,0.22) 100%)'
+              'radial-gradient(ellipse 65% 55% at 50% 48%, rgba(14,165,233,0.16), transparent 72%), linear-gradient(90deg, rgba(2,18,42,0.72) 0%, rgba(5,12,28,0.45) 45%, rgba(5,8,16,0.58) 100%), linear-gradient(180deg, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.34) 48%, rgba(5,8,16,0.97) 100%)'
           }}
         />
         <HeroCanvas blueprintMode={false} />
 
-        <div className="relative z-10 mx-auto w-[min(1360px,92vw)] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        {/* Centered Monumental Brand Identity (Pattern 3: Focus Pull + Liquid Blue Metallic Sweep) */}
+        <div className="relative z-10 mx-auto w-[min(1200px,92vw)] flex flex-col items-center text-center">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75 }}
-            className="lg:col-span-7 min-w-0 text-left flex flex-col items-start"
+            transition={{ duration: 0.6 }}
+            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-500/12 border border-sky-400/35 backdrop-blur-md font-mono text-[11px] font-semibold tracking-[0.2em] text-sky-300 mb-7 shadow-[0_0_24px_rgba(56,189,248,0.15)]"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/30 font-mono text-[11px] font-semibold tracking-widest text-sky-400 mb-6">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_8px_#facc15]" />
-              CIDA CS2 · ISO 9001:2015 · SRI LANKA
-            </div>
+            <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
+            CIDA CS2 · ISO 9001:2015 · SRI LANKA
+          </motion.div>
 
-            <h1 className="w-full text-3xl sm:text-5xl xl:text-[3.4rem] font-extrabold leading-[1.08] tracking-tight mb-6 text-white">
-              <span className="block">ENGINEERING</span>
-              <span className="inline-block pr-2 bg-gradient-to-r from-white via-sky-300 to-sky-500 bg-clip-text text-transparent">
-                TOMORROW&apos;S
-              </span>
-              <span className="block">LANDMARKS.</span>
+          {/* Monumental EKVIN CONSTRUCTION Title */}
+          <div className="ekvin-focus-pull flex flex-col items-center">
+            <h1 className="ekvin-blue-metallic-sweep text-[3.8rem] sm:text-[6.2rem] lg:text-[8.2rem] xl:text-[9.2rem] font-black leading-[0.94] tracking-[0.14em] uppercase select-none pl-[0.14em]">
+              EKVIN
             </h1>
 
-            <p className="text-slate-300 text-base sm:text-lg max-w-xl mb-9">
-              Ekvin Construction unites precision architectural engineering, turnkey mega-projects, and a next-generation heavy machinery fleet available for{' '}
-              <strong className="text-white">instant rental or outright purchase</strong>.
-            </p>
-
-            <div className="flex flex-wrap items-center justify-start gap-4">
-              {/* Primary Luxury Pill with Shimmer & Circular Arrow Badge */}
-              <motion.a
-                href="#machinery"
-                onClick={() => selectNavSection('machinery')}
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                className="group relative inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] text-slate-950 font-bold text-sm overflow-hidden shadow-[0_12px_32px_rgba(234,179,8,0.32)]"
-              >
-                <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-                <span className="relative z-10">Rent or Buy Machinery</span>
-                <span className="relative z-10 w-8 h-8 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </motion.a>
-
-              {/* Secondary Frosted Glass Pill */}
-              <motion.a
-                href="#projects"
-                onClick={() => selectNavSection('projects')}
-                whileHover={{ scale: 1.03, y: -2 }}
-                whileTap={{ scale: 0.97 }}
-                className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/20 hover:border-sky-400/70 text-white font-semibold text-sm backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-all"
-              >
-                <span>Explore Projects</span>
-                <ArrowRight className="w-4 h-4 text-sky-400 group-hover:translate-x-1 transition-transform" />
-              </motion.a>
-
-              {/* Tertiary Editorial Link CTA */}
-              <a
-                href="#contact"
-                onClick={() => selectNavSection('contact')}
-                className="group inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
-              >
-                <span className="relative">
-                  Request Consultation
-                  <span className="absolute left-0 -bottom-1 h-[1.5px] w-0 group-hover:w-full bg-gradient-to-r from-amber-400 to-sky-400 transition-all duration-300" />
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-1 transition-transform" />
-              </a>
+            <div className="mt-3 sm:mt-4 flex items-center justify-center gap-3 sm:gap-5 w-full">
+              <span className="h-[1px] w-10 sm:w-20 bg-gradient-to-r from-transparent to-sky-400/80" />
+              <span className="font-display text-sm sm:text-xl lg:text-2xl font-bold tracking-[0.42em] uppercase bg-gradient-to-r from-sky-200 via-sky-400 to-blue-300 bg-clip-text text-transparent pl-[0.42em]">
+                CONSTRUCTION
+              </span>
+              <span className="h-[1px] w-10 sm:w-20 bg-gradient-to-l from-transparent to-sky-400/80" />
             </div>
-          </motion.div>
+          </div>
 
-          {/* Right Side: Interactive 3D Floating Project & Machinery Card Stack */}
-          <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="lg:col-span-5"
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+            className="mt-7 text-slate-300 text-sm sm:text-base lg:text-lg max-w-2xl leading-relaxed"
           >
-            <HeroCardStack
-              projects={projects}
-              machinery={machinery}
-              onSelectProject={(proj) => setActiveProject(proj)}
-              onJumpMachinery={() => {
-                selectNavSection('machinery');
-                document.getElementById('machinery')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            />
+            Precision architectural engineering, turnkey landmark builds, and Sri Lanka&apos;s next-generation heavy machinery fleet for{' '}
+            <strong className="text-white font-semibold">instant rental or outright purchase</strong>.
+          </motion.p>
+
+          {/* Refined Centered CTA Pills */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.4 }}
+            className="mt-9 flex flex-wrap items-center justify-center gap-3.5"
+          >
+            <motion.a
+              href="#machinery"
+              onClick={() => selectNavSection('machinery')}
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="group relative inline-flex items-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] text-slate-950 font-bold text-sm overflow-hidden shadow-[0_12px_32px_rgba(234,179,8,0.28)]"
+            >
+              <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+              <span className="relative z-10">Rent or Buy Machinery</span>
+              <span className="relative z-10 w-8 h-8 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                <ArrowRight className="w-4 h-4" />
+              </span>
+            </motion.a>
+
+            <motion.a
+              href="#projects"
+              onClick={() => selectNavSection('projects')}
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-400/35 hover:border-sky-300 text-white font-semibold text-sm backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all"
+            >
+              <span>Explore Projects</span>
+              <ArrowRight className="w-4 h-4 text-sky-400 group-hover:translate-x-1 transition-transform" />
+            </motion.a>
           </motion.div>
+        </div>
+
+        {/* Bottom Architectural Corner Telemetry (Concept 4) */}
+        <div className="absolute bottom-6 inset-x-0 z-10 pointer-events-none">
+          <div className="mx-auto w-[min(1380px,94vw)] flex items-end justify-between gap-4">
+            <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-slate-400/90 space-y-1">
+              <div className="text-sky-400 font-semibold">BADALKUMBURA HQ · EST. 2015</div>
+              <div>06.87° N · 81.25° E · SRI LANKA</div>
+            </div>
+
+            <a
+              href="#engineering"
+              onClick={() => selectNavSection('engineering')}
+              className="pointer-events-auto inline-flex flex-col items-center gap-2 group"
+            >
+              <span className="font-mono text-[10px] tracking-[0.25em] uppercase text-slate-400 group-hover:text-sky-300 transition">
+                Scroll
+              </span>
+              <span className="relative w-[2px] h-10 rounded-full bg-white/15 overflow-hidden">
+                <span className="scroll-beam-drop absolute top-0 left-0 w-full h-5 rounded-full bg-gradient-to-b from-transparent via-sky-400 to-blue-300 shadow-[0_0_10px_#38bdf8]" />
+              </span>
+            </a>
+          </div>
         </div>
       </section>
 
