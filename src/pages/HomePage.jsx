@@ -9,10 +9,7 @@ import {
   Phone,
   Mail,
   ShieldCheck,
-  MessageCircle,
   Facebook,
-  Linkedin,
-  Instagram,
   ChevronLeft,
   ChevronRight,
   ArrowUpRight,
@@ -23,6 +20,7 @@ import {
   FileDown
 } from 'lucide-react';
 import { api } from '../api';
+import { formatSLPhone, isValidSLPhone } from '../utils/slPhone';
 import HeroCanvas from '../components/HeroCanvas';
 import XRaySlider from '../components/XRaySlider';
 import RadarMap from '../components/RadarMap';
@@ -40,8 +38,7 @@ const DEFAULT_SITE = {
   companyProfileUrl: '',
   companyProfileName: 'Ekvin-Construction-Company-Profile.pdf',
   facebookUrl: '',
-  linkedinUrl: '',
-  instagramUrl: ''
+  tiktokUrl: ''
 };
 const CATEGORIES = ['All', 'Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'];
 
@@ -54,6 +51,19 @@ function WhatsAppIcon({ className = 'w-4 h-4' }) {
       className={className}
     >
       <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.352.616 4.648 1.787 6.672L2.56 29.44l6.944-1.821a13.28 13.28 0 0 0 6.5 1.693h.005c7.363 0 13.337-5.974 13.337-13.337 0-3.563-1.387-6.912-3.907-9.432a13.248 13.248 0 0 0-9.435-3.876zm0 24.4h-.004a11.04 11.04 0 0 1-5.635-1.544l-.404-.24-4.12 1.08 1.1-4.017-.263-.419a11.035 11.035 0 0 1-1.695-5.923c0-6.103 4.965-11.068 11.072-11.068 2.956 0 5.735 1.152 7.824 3.244a10.996 10.996 0 0 1 3.243 7.828c-.003 6.103-4.968 11.06-11.122 11.06zm6.068-8.288c-.332-.167-1.968-.971-2.273-1.082-.305-.111-.527-.167-.748.167-.222.333-.859 1.082-1.053 1.304-.194.222-.388.25-.72.083-.333-.167-1.404-.517-2.675-1.651-.989-.882-1.657-1.971-1.851-2.304-.194-.333-.02-.513.146-.678.15-.149.333-.388.499-.582.167-.194.222-.333.333-.555.111-.222.055-.416-.028-.582-.083-.167-.748-1.803-1.025-2.469-.27-.649-.544-.561-.748-.571-.194-.01-.416-.012-.638-.012s-.582.083-.887.416c-.305.333-1.164 1.138-1.164 2.774s1.192 3.218 1.358 3.44c.167.222 2.345 3.581 5.682 5.022.794.343 1.413.547 1.896.701.797.253 1.522.218 2.095.132.639-.095 1.968-.805 2.245-1.582.277-.777.277-1.442.194-1.582-.083-.139-.305-.222-.637-.388z" />
+    </svg>
+  );
+}
+
+function TikTokIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z" />
     </svg>
   );
 }
@@ -325,25 +335,52 @@ export default function HomePage() {
     window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank', 'noopener');
   }
 
+  const isContactPhoneValid = isValidSLPhone(contact.phone);
+
   async function handleContactSubmit(e) {
     e.preventDefault();
+    const cleanName = contact.name.trim();
+    const cleanPhone = contact.phone.trim();
+    const cleanEmail = contact.email.trim();
+    const cleanType = contact.type.trim();
+    const cleanMessage = contact.message.trim();
+
+    if (!cleanName || !cleanPhone || !cleanEmail || !cleanType || !cleanMessage) {
+      showToast('Please fill in all required fields before sending via WhatsApp.');
+      return;
+    }
+
+    if (!isValidSLPhone(cleanPhone)) {
+      showToast('Please enter a valid Sri Lankan phone number (e.g. 077 123 4567 or +94 77 123 4567).');
+      return;
+    }
+
     setSubmitting(true);
+    const text = encodeURIComponent(
+      `Hello Ekvin Construction!\n\n*New Project / Machinery Inquiry*\nName: ${cleanName}\nPhone: ${cleanPhone}\nEmail: ${cleanEmail}\nCategory: ${cleanType}\n\nDetails:\n${cleanMessage}`
+    );
+    window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank', 'noopener');
+
     try {
-      await api.createInquiry(contact);
-      showToast(`Thank you ${contact.name}! Inquiry saved to Ekvin Engineering Desk.`);
-      setContact({ name: '', phone: '', email: '', type: 'Construction Project', message: '' });
-    } catch (err) {
-      showToast(`Could not submit: ${err.message}`);
+      await api.createInquiry({
+        name: cleanName,
+        phone: cleanPhone,
+        email: cleanEmail,
+        type: cleanType,
+        message: cleanMessage
+      });
+    } catch {
+      // Non-blocking: WhatsApp dispatch already opened
     } finally {
+      showToast(`Thank you ${cleanName}! Opening WhatsApp with your inquiry.`);
+      setContact({ name: '', phone: '', email: '', type: 'Construction Project', message: '' });
       setSubmitting(false);
     }
   }
 
   function openWhatsApp() {
     const text = encodeURIComponent(
-      `Hello Ekvin Construction!\nName: ${contact.name || 'Client'}\nInquiry: ${contact.type}\n\n${
-        contact.message || 'I would like to discuss a construction project / machinery rental.'
-      }`
+      'Hello Ekvin Construction! I would like to discuss a construction project or heavy machinery rental/purchase.'
     );
     window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank', 'noopener');
   }
@@ -1320,14 +1357,37 @@ export default function HomePage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Phone / WhatsApp</label>
-                  <input
-                    required
-                    value={contact.phone}
-                    onChange={(e) => setContact({ ...contact, phone: e.target.value })}
-                    placeholder="+94 77 123 4567"
-                    className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
-                  />
+                  <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">
+                    Phone / WhatsApp (SL Format) <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      required
+                      type="tel"
+                      inputMode="tel"
+                      value={contact.phone}
+                      onChange={(e) => setContact({ ...contact, phone: formatSLPhone(e.target.value) })}
+                      placeholder="077 123 4567 or +94 77 123 4567"
+                      className={`theme-input w-full px-4 py-3 pr-10 rounded-xl bg-[#050810]/80 border text-white text-sm outline-none transition ${
+                        isContactPhoneValid
+                          ? 'border-emerald-500 focus:border-emerald-500'
+                          : contact.phone.length > 0
+                            ? 'border-amber-400/70 focus:border-amber-400'
+                            : 'border-slate-400/20 focus:border-sky-400'
+                      }`}
+                    />
+                    {isContactPhoneValid && (
+                      <CheckCircle2
+                        aria-label="Valid Sri Lankan phone number"
+                        className="w-4 h-4 text-emerald-500 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                      />
+                    )}
+                  </div>
+                  {contact.phone.length > 0 && !isContactPhoneValid && (
+                    <p className="text-[11px] text-amber-600 mt-1">
+                      Enter a valid Sri Lankan number (e.g. 077 123 4567 or +94 77 123 4567)
+                    </p>
+                  )}
                 </div>
                 <div>
                   <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Email Address</label>
@@ -1343,6 +1403,7 @@ export default function HomePage() {
                 <div>
                   <label className="block font-mono text-[11px] uppercase text-slate-400 mb-1.5">Inquiry Category</label>
                   <select
+                    required
                     value={contact.type}
                     onChange={(e) => setContact({ ...contact, type: e.target.value })}
                     className="theme-input w-full px-4 py-3 rounded-xl bg-[#050810]/80 border border-slate-400/20 text-white text-sm focus:border-sky-400 outline-none"
@@ -1369,20 +1430,14 @@ export default function HomePage() {
                 />
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="pt-2">
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 py-3.5 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-semibold text-sm hover:brightness-110 transition disabled:opacity-60"
+                  className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-6 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-bold text-sm shadow-[0_10px_28px_rgba(37,211,102,0.28)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.4)] active:scale-[0.99] transition disabled:opacity-60"
                 >
-                  {submitting ? 'Saving Inquiry...' : 'Submit Engineering Inquiry'}
-                </button>
-                <button
-                  type="button"
-                  onClick={openWhatsApp}
-                  className="py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm hover:brightness-110 transition"
-                >
-                  Send via WhatsApp
+                  <WhatsAppIcon className="w-5 h-5 shrink-0" />
+                  <span>{submitting ? 'Opening WhatsApp...' : 'Send via WhatsApp'}</span>
                 </button>
               </div>
             </form>
@@ -1494,27 +1549,18 @@ export default function HomePage() {
                   type="button"
                   onClick={openWhatsApp}
                   aria-label="WhatsApp"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-emerald-400 hover:text-emerald-400 transition"
+                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-[#25D366] hover:text-[#25D366] transition"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppIcon className="w-4 h-4" />
                 </button>
                 <a
-                  href={site.linkedinUrl || '#contact'}
-                  target={site.linkedinUrl ? '_blank' : undefined}
-                  rel={site.linkedinUrl ? 'noopener noreferrer' : undefined}
-                  aria-label="LinkedIn"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-sky-400 hover:text-sky-400 transition"
+                  href={site.tiktokUrl || '#contact'}
+                  target={site.tiktokUrl ? '_blank' : undefined}
+                  rel={site.tiktokUrl ? 'noopener noreferrer' : undefined}
+                  aria-label="TikTok"
+                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-white hover:text-white transition"
                 >
-                  <Linkedin className="w-4 h-4" />
-                </a>
-                <a
-                  href={site.instagramUrl || '#contact'}
-                  target={site.instagramUrl ? '_blank' : undefined}
-                  rel={site.instagramUrl ? 'noopener noreferrer' : undefined}
-                  aria-label="Instagram"
-                  className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-amber-400 hover:text-amber-400 transition"
-                >
-                  <Instagram className="w-4 h-4" />
+                  <TikTokIcon className="w-4 h-4" />
                 </a>
               </div>
             </div>
@@ -1547,8 +1593,8 @@ export default function HomePage() {
                   onClick={openWhatsApp}
                   className="w-full text-left flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-emerald-400/50 transition"
                 >
-                  <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0 text-emerald-400">
-                    <MessageCircle className="w-4 h-4" />
+                  <div className="w-9 h-9 rounded-full bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center shrink-0 text-[#25D366]">
+                    <WhatsAppIcon className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">WHATSAPP DISPATCH DESK</div>
