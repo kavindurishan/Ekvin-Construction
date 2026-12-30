@@ -31,9 +31,9 @@ export const api = {
   getMachinery: () => request('/machinery'),
   createInquiry: (payload) => request('/inquiries', { method: 'POST', body: JSON.stringify(payload) }),
 
-  // Auth (PIN)
-  loginWithPin: (pin) =>
-    request('/auth/login', { method: 'POST', body: JSON.stringify({ pin }) }),
+  // Auth (Password)
+  loginWithPassword: (password) =>
+    request('/auth/login', { method: 'POST', body: JSON.stringify({ password }) }),
 
   // Admin Uploads
   uploadImage: (file) => {
