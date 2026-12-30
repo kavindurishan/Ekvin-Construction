@@ -1,14 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  ShoppingBag,
   Menu,
   X,
   ArrowRight,
   MapPin,
   Phone,
   Mail,
-  Trash2,
   ShieldCheck,
   MessageCircle,
   Facebook,
@@ -27,7 +25,7 @@ import HeroCardStack from '../components/HeroCardStack';
 import XRaySlider from '../components/XRaySlider';
 import RadarMap from '../components/RadarMap';
 
-const EXCHANGE_USD = 300;
+const WHATSAPP_NUMBER = '94778904422';
 const CATEGORIES = ['All', 'Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'];
 const NAV_ITEMS = [
   { id: 'top', label: 'Home' },
@@ -71,15 +69,12 @@ export default function HomePage() {
   const [projectStatus, setProjectStatus] = useState('All'); // 'All' | 'Ongoing' | 'Completed'
   const [projectPage, setProjectPage] = useState(0);
   const [machineryMode, setMachineryMode] = useState('all'); // 'all' | 'rent' | 'buy'
-  const [currency, setCurrency] = useState('LKR');
 
   // Interactive Drawers / Modals
   const [activeProject, setActiveProject] = useState(null);
   const [drawerImgIdx, setDrawerImgIdx] = useState(0);
   const [compareIds, setCompareIds] = useState([]);
   const [compareOpen, setCompareOpen] = useState(false);
-  const [cart, setCart] = useState([]);
-  const [cartOpen, setCartOpen] = useState(false);
   const [toast, setToast] = useState('');
 
   // Contact Form State
@@ -95,18 +90,6 @@ export default function HomePage() {
   function showToast(msg) {
     setToast(msg);
     setTimeout(() => setToast((prev) => (prev === msg ? '' : prev)), 3200);
-  }
-
-  function formatMoney(lkr, compact = false) {
-    const isUSD = currency === 'USD';
-    const val = isUSD ? lkr / EXCHANGE_USD : lkr;
-    const prefix = isUSD ? '$' : 'LKR ';
-    if (compact) {
-      if (val >= 1_000_000_000) return `${prefix}${(val / 1_000_000_000).toFixed(2)}B`;
-      if (val >= 1_000_000) return `${prefix}${(val / 1_000_000).toFixed(1)}M`;
-      if (val >= 1_000) return `${prefix}${Math.round(val / 1_000)}K`;
-    }
-    return `${prefix}${Math.round(val).toLocaleString('en-US')}`;
   }
 
   // Reset gallery index whenever a different project is opened
@@ -199,7 +182,6 @@ export default function HomePage() {
       if (e.key === 'Escape') {
         setActiveProject(null);
         setCompareOpen(false);
-        setCartOpen(false);
       }
     };
 
@@ -267,27 +249,20 @@ export default function HomePage() {
     });
   }
 
-  function addToCart(machine, mode) {
-    setCart((prev) => {
-      const idx = prev.findIndex((i) => i.id === machine._id && i.mode === mode);
-      if (idx > -1) {
-        const copy = [...prev];
-        if (mode === 'rent') copy[idx] = { ...copy[idx], days: copy[idx].days + 7 };
-        return copy;
-      }
-      return [...prev, { id: machine._id, machine, mode, days: 7, withOperator: true }];
-    });
-    showToast(`Added ${machine.name} (${mode.toUpperCase()}) to Fleet Quote`);
+  function openMachineWhatsApp(machine, mode) {
+    const message =
+      mode === 'buy'
+        ? `Hello Ekvin Construction!\nI would like to ask for the PURCHASE price:\n• Machine: ${machine.name}\n• Brand / Type: ${machine.brand} · ${machine.category}\n• Condition: ${machine.condition || 'Available Unit'}\n\nPlease share the outright sale price and inspection details.`
+        : `Hello Ekvin Construction!\nI would like to ask for the RENTAL price & availability:\n• Machine: ${machine.name}\n• Brand / Type: ${machine.brand} · ${machine.category}\n\nPlease share daily/monthly hire rates and operator availability.`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   }
 
-  const cartTotalLKR = useMemo(
-    () =>
-      cart.reduce((sum, item) => {
-        if (item.mode === 'buy') return sum + (item.machine.buyPriceLKR || 0);
-        return sum + (item.machine.rentDailyLKR || 0) * item.days + (item.withOperator ? 8500 * item.days : 0);
-      }, 0),
-    [cart]
-  );
+  function openFleetWhatsApp() {
+    const text = encodeURIComponent(
+      'Hello Ekvin Construction!\nI would like to inquire about your Rent & Buy heavy machinery fleet prices and availability.'
+    );
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener');
+  }
 
   async function handleContactSubmit(e) {
     e.preventDefault();
@@ -309,7 +284,7 @@ export default function HomePage() {
         contact.message || 'I would like to discuss a construction project / machinery rental.'
       }`
     );
-    window.open(`https://wa.me/94778904422?text=${text}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener');
   }
 
   return (
@@ -339,23 +314,6 @@ export default function HomePage() {
           >
             {toast}
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Floating Fleet Quote Pill (only appears when user adds machinery) */}
-      <AnimatePresence>
-        {cart.length > 0 && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, scale: 0.85, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: 20 }}
-            onClick={() => setCartOpen(true)}
-            className="fixed bottom-6 right-6 z-40 inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs shadow-[0_14px_35px_rgba(245,158,11,0.4)] hover:scale-105 transition"
-          >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Fleet Quote ({cart.length})</span>
-          </motion.button>
         )}
       </AnimatePresence>
 
@@ -931,7 +889,7 @@ export default function HomePage() {
             </p>
           </div>
 
-          {/* Mode Switcher & Currency */}
+          {/* Mode Switcher & WhatsApp Pricing Desk */}
           <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-[#050810]/70 border border-slate-400/15 mb-10">
             <div className="inline-flex p-1 rounded-xl bg-white/5 border border-slate-400/15 gap-1">
               {[
@@ -956,23 +914,14 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-xs text-slate-400">
-              <span>PRICING:</span>
-              {['LKR', 'USD'].map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={`px-3 py-1.5 rounded-lg border transition ${
-                    currency === c
-                      ? 'bg-amber-400/15 border-amber-400 text-amber-300'
-                      : 'border-slate-400/20 text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={openFleetWhatsApp}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25 font-mono text-xs font-semibold transition"
+            >
+              <MessageCircle className="w-4 h-4 shrink-0" />
+              <span>Ask Fleet Prices on WhatsApp</span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
@@ -1033,15 +982,21 @@ export default function HomePage() {
                     >
                       {showRent && (
                         <div>
-                          <div className="font-mono text-[10px] uppercase text-slate-500">Rent / Day</div>
-                          <div className="font-display font-extrabold text-base text-white">{formatMoney(m.rentDailyLKR)}</div>
-                          <div className="text-[11px] text-slate-500">{formatMoney(m.rentMonthlyLKR, true)} / mo</div>
+                          <div className="font-mono text-[10px] uppercase text-slate-500">Rental Hire</div>
+                          <div className="font-display font-bold text-sm text-emerald-400 flex items-center gap-1.5 mt-0.5">
+                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>WhatsApp Rate</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500">Daily &amp; Monthly Hire</div>
                         </div>
                       )}
                       {showBuy && (
                         <div>
                           <div className="font-mono text-[10px] uppercase text-slate-500">Outright Sale</div>
-                          <div className="font-display font-extrabold text-base text-amber-400">{formatMoney(m.buyPriceLKR, true)}</div>
+                          <div className="font-display font-bold text-sm text-amber-400 flex items-center gap-1.5 mt-0.5">
+                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>WhatsApp Price</span>
+                          </div>
                           <div className="text-[11px] text-slate-500 truncate">{m.condition}</div>
                         </div>
                       )}
@@ -1051,19 +1006,21 @@ export default function HomePage() {
                       {showRent && (
                         <button
                           type="button"
-                          onClick={() => addToCart(m, 'rent')}
-                          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-sky-400 text-white font-semibold text-xs hover:brightness-110 transition"
+                          onClick={() => openMachineWhatsApp(m, 'rent')}
+                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold text-xs hover:brightness-110 transition"
                         >
-                          + Rent Unit
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>Ask Rent Price</span>
                         </button>
                       )}
                       {showBuy && (
                         <button
                           type="button"
-                          onClick={() => addToCart(m, 'buy')}
-                          className="py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs hover:brightness-110 transition"
+                          onClick={() => openMachineWhatsApp(m, 'buy')}
+                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs hover:brightness-110 transition"
                         >
-                          + Buy Quote
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>Ask Buy Price</span>
                         </button>
                       )}
                     </div>
@@ -1694,137 +1651,7 @@ export default function HomePage() {
         })()}
       </AnimatePresence>
 
-      {/* 2. Fleet Quote Cart Drawer */}
-      <AnimatePresence>
-        {cartOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setCartOpen(false)}
-              className="fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm"
-            />
-            <motion.aside
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-              className="fixed top-0 right-0 bottom-0 z-[80] w-[min(520px,96vw)] bg-[#080e1c] border-l border-amber-400/40 flex flex-col"
-            >
-              <div className="p-5 border-b border-slate-400/15 flex items-center justify-between">
-                <div>
-                  <div className="font-mono text-[11px] text-amber-400">FLEET DISPATCH &amp; SALES</div>
-                  <h3 className="text-xl font-bold">Your Machinery Quote List</h3>
-                </div>
-                <button onClick={() => setCartOpen(false)} className="p-2 rounded-lg bg-white/5 hover:bg-rose-500/20">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              <div className="p-5 overflow-y-auto flex-1 space-y-4">
-                {cart.length === 0 ? (
-                  <div className="text-center py-16 text-slate-400 text-sm">
-                    No machinery selected yet. Add units for Rent or Purchase from the Fleet section.
-                  </div>
-                ) : (
-                  cart.map((item, idx) => {
-                    const sub =
-                      item.mode === 'buy'
-                        ? item.machine.buyPriceLKR
-                        : item.machine.rentDailyLKR * item.days + (item.withOperator ? 8500 * item.days : 0);
-                    return (
-                      <div key={`${item.id}-${item.mode}`} className="p-4 rounded-2xl bg-white/[0.03] border border-slate-400/15">
-                        <div className="flex justify-between items-start gap-2 mb-3">
-                          <div>
-                            <span
-                              className={`font-mono text-[10px] px-2 py-0.5 rounded-full ${
-                                item.mode === 'rent' ? 'bg-sky-500/20 text-sky-300' : 'bg-amber-500/20 text-amber-300'
-                              }`}
-                            >
-                              {item.mode.toUpperCase()}
-                            </span>
-                            <h4 className="font-bold text-sm mt-1">{item.machine.name}</h4>
-                          </div>
-                          <button
-                            onClick={() => setCart((c) => c.filter((_, i) => i !== idx))}
-                            className="text-rose-400 hover:text-rose-300"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                        {item.mode === 'rent' && (
-                          <div className="flex items-center justify-between text-xs text-slate-300 mb-3">
-                            <label className="flex items-center gap-2">
-                              Days:
-                              <input
-                                type="number"
-                                min={1}
-                                max={365}
-                                value={item.days}
-                                onChange={(e) => {
-                                  const d = Math.max(1, Number(e.target.value) || 1);
-                                  setCart((c) => c.map((x, i) => (i === idx ? { ...x, days: d } : x)));
-                                }}
-                                className="w-16 px-2 py-1 rounded bg-[#050810] border border-slate-400/20 text-white"
-                              />
-                            </label>
-                            <label className="flex items-center gap-1.5 cursor-pointer">
-                              <input
-                                type="checkbox"
-                                checked={item.withOperator}
-                                onChange={(e) =>
-                                  setCart((c) => c.map((x, i) => (i === idx ? { ...x, withOperator: e.target.checked } : x)))
-                                }
-                              />
-                              + Operator
-                            </label>
-                          </div>
-                        )}
-                        <div className="flex justify-between pt-2.5 border-t border-slate-400/15 font-mono text-xs">
-                          <span className="text-slate-500">Subtotal</span>
-                          <strong className="text-white">{formatMoney(sub)}</strong>
-                        </div>
-                      </div>
-                    );
-                  })
-                )}
-              </div>
-              {cart.length > 0 && (
-                <div className="p-5 border-t border-slate-400/15 bg-[#050810]/80">
-                  <div className="flex justify-between items-center mb-3">
-                    <span className="font-mono text-xs text-slate-400">ESTIMATED TOTAL</span>
-                    <strong className="font-display text-2xl text-amber-400">{formatMoney(cartTotalLKR)}</strong>
-                  </div>
-                  <button
-                    onClick={() => {
-                      const summary = cart
-                        .map((i) =>
-                          i.mode === 'rent'
-                            ? `• RENT: ${i.machine.name} (${i.days} days, ${i.withOperator ? 'with operator' : 'dry lease'})`
-                            : `• BUY: ${i.machine.name}`
-                        )
-                        .join('\n');
-                      setContact((c) => ({
-                        ...c,
-                        type: cart.some((x) => x.mode === 'buy') ? 'Machinery Purchase' : 'Machinery Rental',
-                        message: `Fleet Quote Request (${formatMoney(cartTotalLKR)}):\n${summary}`
-                      }));
-                      setCartOpen(false);
-                      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-                      showToast('Fleet quote loaded into inquiry form!');
-                    }}
-                    className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm"
-                  >
-                    Dispatch Quote Request
-                  </button>
-                </div>
-              )}
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
-
-      {/* 3. Side-by-Side Comparison Modal */}
+      {/* 2. Side-by-Side Comparison Modal */}
       <AnimatePresence>
         {compareOpen && (
           <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -1848,17 +1675,31 @@ export default function HomePage() {
                   .map((id) => machinery.find((m) => m._id === id))
                   .filter(Boolean)
                   .map((m) => (
-                    <div key={m._id} className="p-4 rounded-2xl bg-white/[0.03] border border-slate-400/15">
+                    <div key={m._id} className="p-4 rounded-2xl bg-white/[0.03] border border-slate-400/15 flex flex-col">
                       <img src={m.image} alt={m.name} className="w-full aspect-[16/10] object-cover rounded-xl mb-3" />
                       <div className="font-mono text-[10px] text-amber-400">{m.brand}</div>
                       <h4 className="font-bold text-base mb-3">{m.name}</h4>
-                      <div className="space-y-1.5 text-xs text-slate-300">
+                      <div className="space-y-1.5 text-xs text-slate-300 flex-1 flex flex-col">
                         <div><strong>Weight:</strong> {m.details?.weight}</div>
                         <div><strong>Power:</strong> {m.details?.power}</div>
                         <div><strong>Capacity:</strong> {m.details?.capacity}</div>
-                        <div className="pt-2 border-t border-slate-400/15">
-                          <div className="text-sky-400 font-bold">Rent: {formatMoney(m.rentDailyLKR)} / day</div>
-                          <div className="text-amber-400 font-bold">Buy: {formatMoney(m.buyPriceLKR, true)}</div>
+                        <div className="pt-3 mt-auto border-t border-slate-400/15 flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openMachineWhatsApp(m, 'rent')}
+                            className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold text-[11px] hover:brightness-110 transition"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>Rent Price</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openMachineWhatsApp(m, 'buy')}
+                            className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-[11px] hover:brightness-110 transition"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>Buy Price</span>
+                          </button>
                         </div>
                       </div>
                     </div>
