@@ -16,8 +16,11 @@ import {
   Moon,
   ChevronLeft,
   ChevronRight,
-  Calendar,
-  ArrowUpRight
+  ArrowUpRight,
+  Fuel,
+  Clock,
+  CheckCircle2,
+  Gauge
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
@@ -73,8 +76,11 @@ export default function HomePage() {
   // Interactive Drawers / Modals
   const [activeProject, setActiveProject] = useState(null);
   const [drawerImgIdx, setDrawerImgIdx] = useState(0);
-  const [compareIds, setCompareIds] = useState([]);
-  const [compareOpen, setCompareOpen] = useState(false);
+  const [activeMachine, setActiveMachine] = useState(null);
+  const [quoteMode, setQuoteMode] = useState('rent'); // 'rent' | 'buy'
+  const [fuelPref, setFuelPref] = useState('Wet Rate (With Diesel)');
+  const [hireBasis, setHireBasis] = useState('Monthly');
+  const [buyPref, setBuyPref] = useState('Outright Purchase');
   const [toast, setToast] = useState('');
 
   // Contact Form State
@@ -181,7 +187,7 @@ export default function HomePage() {
     const onKey = (e) => {
       if (e.key === 'Escape') {
         setActiveProject(null);
-        setCompareOpen(false);
+        setActiveMachine(null);
       }
     };
 
@@ -238,22 +244,26 @@ export default function HomePage() {
     return filteredProjects.slice(start, start + PROJECTS_PER_PAGE);
   }, [filteredProjects, safeProjectPage]);
 
-  function toggleCompare(id) {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((x) => x !== id);
-      if (prev.length >= 3) {
-        showToast('You can compare up to 3 machines side-by-side');
-        return prev;
-      }
-      return [...prev, id];
-    });
+  function getOperatorLabel(machine) {
+    const raw = String(machine?.details?.operatorIncluded || '').toLowerCase();
+    if (raw.includes('not')) return 'Operator Not Included';
+    if (raw.includes('included')) return 'Operator Included';
+    return 'Operator Optional';
   }
 
-  function openMachineWhatsApp(machine, mode) {
+  function openMachineModal(machine, mode = 'rent') {
+    setActiveMachine(machine);
+    setQuoteMode(mode === 'buy' ? 'buy' : 'rent');
+    setFuelPref('Wet Rate (With Diesel)');
+    setHireBasis('Monthly');
+    setBuyPref('Outright Purchase');
+  }
+
+  function openMachineWhatsApp(machine, mode, opts = {}) {
     const message =
       mode === 'buy'
-        ? `Hello Ekvin Construction!\nI would like to ask for the PURCHASE price:\n• Machine: ${machine.name}\n• Brand / Type: ${machine.brand} · ${machine.category}\n• Condition: ${machine.condition || 'Available Unit'}\n\nPlease share the outright sale price and inspection details.`
-        : `Hello Ekvin Construction!\nI would like to ask for the RENTAL price & availability:\n• Machine: ${machine.name}\n• Brand / Type: ${machine.brand} · ${machine.category}\n\nPlease share daily/monthly hire rates and operator availability.`;
+        ? `Hello Ekvin Construction!\nI would like a PURCHASE quote:\n• Machine: ${machine.name}\n• Category: ${machine.category}\n• Preference: ${opts.buyPref || 'Outright Purchase'}\n• Condition: ${machine.condition || 'Fleet Ready'}\n\nPlease share the current price and yard inspection details.`
+        : `Hello Ekvin Construction!\nI would like a RENTAL dispatch / quote:\n• Machine: ${machine.name}\n• Category: ${machine.category}\n• Fuel & Rate: ${opts.fuelPref || 'Wet Rate (With Diesel)'}\n• Hire Basis: ${opts.hireBasis || 'Monthly'}\n• Operator: ${getOperatorLabel(machine)}\n\nPlease share your current pricing and availability.`;
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   }
 
@@ -926,101 +936,93 @@ export default function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
             {machinery.map((m) => {
-              const isCompared = compareIds.includes(m._id);
               const showRent = machineryMode === 'all' || machineryMode === 'rent';
               const showBuy = machineryMode === 'all' || machineryMode === 'buy';
+              const operatorText = getOperatorLabel(m);
 
               return (
                 <motion.article
                   key={m._id}
                   whileHover={{ y: -6 }}
-                  className="theme-card flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
+                  onClick={() => openMachineModal(m, machineryMode === 'buy' ? 'buy' : 'rent')}
+                  className="theme-card group cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
                 >
                   <div className="relative aspect-[16/10] bg-[#02050c] overflow-hidden">
-                    <img src={m.image} alt={m.name} loading="lazy" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute top-3 inset-x-3 flex justify-between items-center gap-2">
-                      <span className="photo-badge px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
-                        {m.availability}
+                    <img
+                      src={m.image}
+                      alt={m.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
+                    <div className="absolute top-3 left-3 right-3 flex justify-between items-center gap-2">
+                      <span className="photo-badge px-2.5 py-1 rounded-md bg-amber-500/95 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider">
+                        {m.category} · FLEET READY
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => toggleCompare(m._id)}
-                        className={`px-2.5 py-1 rounded-lg font-mono text-[10px] border transition ${
-                          isCompared
-                            ? 'bg-sky-400 border-sky-400 text-slate-950 font-bold'
-                            : 'photo-badge bg-[#050810]/80 border-slate-400/25 text-slate-200 hover:border-sky-400'
-                        }`}
-                      >
-                        {isCompared ? '✓ Comparing' : '+ Compare'}
-                      </button>
+                      <span className="photo-badge px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
+                        {m.availability || 'Available'}
+                      </span>
                     </div>
                   </div>
 
                   <div className="p-5 flex flex-col flex-1">
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-amber-400 mb-1">
-                      {m.brand} · {m.category}
+                    <div className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                      {m.brand}
                     </div>
-                    <h3 className="text-xl font-bold mb-4">{m.name}</h3>
+                    <h3 className="text-xl font-bold mb-4 group-hover:text-amber-400 transition-colors">
+                      {m.name}
+                    </h3>
 
-                    <div className="space-y-2 mb-5">
-                      {(m.specs || []).map((s, idx) => (
-                        <div key={idx} className="grid grid-cols-[90px_1fr_auto] items-center gap-2 font-mono text-[11px] text-slate-400">
-                          <span>{s.label}</span>
-                          <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-400"
-                              style={{ width: `${s.pct || 75}%` }}
-                            />
-                          </div>
-                          <strong className="text-white">{s.value}</strong>
+                    {/* Clean Detail Boxes (Operator & Rate Terms) */}
+                    <div className="grid grid-cols-2 gap-3 mb-4">
+                      <div className="p-3 rounded-xl bg-[#050810]/70 border border-slate-400/15">
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+                          OPERATOR
                         </div>
-                      ))}
+                        <div className="text-xs font-bold text-amber-400 leading-snug">
+                          {operatorText}
+                        </div>
+                      </div>
+                      <div className="p-3 rounded-xl bg-[#050810]/70 border border-slate-400/15">
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+                          RATE TERMS
+                        </div>
+                        <div className="text-xs font-bold text-amber-400 leading-snug">
+                          Contact for Pricing
+                        </div>
+                      </div>
                     </div>
 
-                    <div
-                      className={`grid ${showRent && showBuy ? 'grid-cols-2' : 'grid-cols-1'} gap-3 p-3.5 rounded-xl bg-[#050810]/70 border border-slate-400/15 mt-auto mb-4`}
-                    >
-                      {showRent && (
-                        <div>
-                          <div className="font-mono text-[10px] uppercase text-slate-500">Rental Hire</div>
-                          <div className="font-display font-bold text-sm text-emerald-400 flex items-center gap-1.5 mt-0.5">
-                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>WhatsApp Rate</span>
-                          </div>
-                          <div className="text-[11px] text-slate-500">Daily &amp; Monthly Hire</div>
-                        </div>
-                      )}
-                      {showBuy && (
-                        <div>
-                          <div className="font-mono text-[10px] uppercase text-slate-500">Outright Sale</div>
-                          <div className="font-display font-bold text-sm text-amber-400 flex items-center gap-1.5 mt-0.5">
-                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>WhatsApp Price</span>
-                          </div>
-                          <div className="text-[11px] text-slate-500 truncate">{m.condition}</div>
-                        </div>
-                      )}
+                    <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-5 mt-auto">
+                      <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">Low-Bed Transport Arranged from Badalkumbura</span>
                     </div>
 
                     <div className={`grid ${showRent && showBuy ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
                       {showRent && (
                         <button
                           type="button"
-                          onClick={() => openMachineWhatsApp(m, 'rent')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openMachineModal(m, 'rent');
+                          }}
                           className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold text-xs hover:brightness-110 transition"
                         >
                           <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>Ask Rent Price</span>
+                          <span>Rent Quote</span>
                         </button>
                       )}
                       {showBuy && (
                         <button
                           type="button"
-                          onClick={() => openMachineWhatsApp(m, 'buy')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openMachineModal(m, 'buy');
+                          }}
                           className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs hover:brightness-110 transition"
                         >
                           <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>Ask Buy Price</span>
+                          <span>Buy Quote</span>
                         </button>
                       )}
                     </div>
@@ -1031,34 +1033,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-
-      {/* Floating Comparison Dock */}
-      <AnimatePresence>
-        {compareIds.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 80 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 80 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-2xl bg-[#090f1d]/95 backdrop-blur-xl border border-sky-400 flex flex-wrap items-center gap-3 shadow-2xl"
-          >
-            <span className="font-mono text-xs text-sky-400">COMPARE ({compareIds.length}/3):</span>
-            <button
-              type="button"
-              onClick={() => setCompareOpen(true)}
-              className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-sky-400 text-white text-xs font-bold"
-            >
-              Compare Specs
-            </button>
-            <button
-              type="button"
-              onClick={() => setCompareIds([])}
-              className="px-3 py-1.5 rounded-lg bg-white/5 border border-slate-400/20 text-xs text-slate-300"
-            >
-              Clear
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* Real Interactive Sri Lanka Map */}
       <RadarMap isLight={isLight} />
@@ -1651,59 +1625,227 @@ export default function HomePage() {
         })()}
       </AnimatePresence>
 
-      {/* 2. Side-by-Side Comparison Modal */}
+      {/* 2. Machinery Quick-Quote & WhatsApp Dispatch Modal */}
       <AnimatePresence>
-        {compareOpen && (
-          <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        {activeMachine && (
+          <div
+            onClick={() => setActiveMachine(null)}
+            className="fixed inset-0 z-[80] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
+          >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="w-full max-w-4xl max-h-[88vh] bg-[#080e1c] border border-sky-400/40 rounded-3xl flex flex-col overflow-hidden"
+              initial={{ opacity: 0, scale: 0.95, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 12 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-2xl max-h-[92vh] overflow-y-auto no-scrollbar rounded-3xl bg-[#090d16] border border-slate-400/20 text-white shadow-2xl"
             >
-              <div className="p-5 border-b border-slate-400/15 flex justify-between items-center">
-                <div>
-                  <div className="font-mono text-[11px] text-sky-400">SPECIFICATION MATRIX</div>
-                  <h3 className="text-xl font-bold">Side-by-Side Machinery Comparison</h3>
-                </div>
-                <button onClick={() => setCompareOpen(false)} className="p-2 rounded-lg bg-white/5">
-                  <X className="w-5 h-5" />
+              {/* Top Hero Image Header */}
+              <div className="relative h-56 sm:h-64 w-full bg-[#04070e] overflow-hidden">
+                <img
+                  src={activeMachine.image}
+                  alt={activeMachine.name}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/45 to-transparent" />
+
+                <button
+                  type="button"
+                  onClick={() => setActiveMachine(null)}
+                  aria-label="Close modal"
+                  className="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/60 hover:bg-black/80 border border-white/20 text-white flex items-center justify-center transition"
+                >
+                  <X className="w-4 h-4" />
                 </button>
+
+                <div className="absolute bottom-4 left-6 right-6 flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <span className="inline-block px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider mb-2">
+                      {activeMachine.category} · FLEET READY
+                    </span>
+                    <h3 className="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                      {activeMachine.name}
+                    </h3>
+                  </div>
+                  <span className="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-semibold text-xs">
+                    {activeMachine.availability || 'Available'}
+                  </span>
+                </div>
               </div>
-              <div className="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-3 gap-4">
-                {compareIds
-                  .map((id) => machinery.find((m) => m._id === id))
-                  .filter(Boolean)
-                  .map((m) => (
-                    <div key={m._id} className="p-4 rounded-2xl bg-white/[0.03] border border-slate-400/15 flex flex-col">
-                      <img src={m.image} alt={m.name} className="w-full aspect-[16/10] object-cover rounded-xl mb-3" />
-                      <div className="font-mono text-[10px] text-amber-400">{m.brand}</div>
-                      <h4 className="font-bold text-base mb-3">{m.name}</h4>
-                      <div className="space-y-1.5 text-xs text-slate-300 flex-1 flex flex-col">
-                        <div><strong>Weight:</strong> {m.details?.weight}</div>
-                        <div><strong>Power:</strong> {m.details?.power}</div>
-                        <div><strong>Capacity:</strong> {m.details?.capacity}</div>
-                        <div className="pt-3 mt-auto border-t border-slate-400/15 flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => openMachineWhatsApp(m, 'rent')}
-                            className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold text-[11px] hover:brightness-110 transition"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>Rent Price</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => openMachineWhatsApp(m, 'buy')}
-                            className="flex-1 inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-lg bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-[11px] hover:brightness-110 transition"
-                          >
-                            <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                            <span>Buy Price</span>
-                          </button>
+
+              {/* Modal Body */}
+              <div className="p-6 space-y-5">
+                {/* Rent / Buy Switcher inside modal */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="inline-flex p-1 rounded-xl bg-white/[0.04] border border-slate-400/15 gap-1">
+                    {[
+                      { id: 'rent', label: 'Rent Fleet' },
+                      { id: 'buy', label: 'Buy Equipment' }
+                    ].map((tab) => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setQuoteMode(tab.id)}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition ${
+                          quoteMode === tab.id
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'text-slate-400 hover:text-white'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="font-mono text-xs text-slate-400">{activeMachine.brand}</span>
+                </div>
+
+                {/* 2 Info Boxes */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-4 rounded-2xl bg-[#0d121f] border border-slate-400/15">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1.5">
+                      {quoteMode === 'rent' ? 'OPERATOR' : 'CONDITION'}
+                    </div>
+                    <div className="text-sm font-bold text-amber-400">
+                      {quoteMode === 'rent'
+                        ? getOperatorLabel(activeMachine)
+                        : activeMachine.condition || 'Fleet Inspected Unit'}
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[#0d121f] border border-slate-400/15">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1.5">
+                      RATE TERMS
+                    </div>
+                    <div className="text-sm font-bold text-amber-400">
+                      Contact for Pricing
+                    </div>
+                  </div>
+                </div>
+
+                {/* Preference Selector Panel */}
+                {quoteMode === 'rent' ? (
+                  <div className="p-5 rounded-2xl bg-[#0d121f] border border-slate-400/15 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+                      <div>
+                        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-2.5">
+                          <Fuel className="w-3.5 h-3.5 text-amber-400" />
+                          <span>FUEL &amp; RATE PREFERENCE</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {['Wet Rate (With Diesel)', 'Dry Rate (No Diesel)'].map((opt) => (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setFuelPref(opt)}
+                              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                                fuelPref === opt
+                                  ? 'bg-amber-500 text-slate-950 shadow-md'
+                                  : 'bg-[#141b2d] border border-slate-400/15 text-slate-300 hover:border-amber-400/50'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
+                        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-2.5">
+                          <Clock className="w-3.5 h-3.5 text-amber-400" />
+                          <span>HIRE BASIS</span>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                          {['Daily', 'Weekly', 'Monthly'].map((basis) => (
+                            <button
+                              key={basis}
+                              type="button"
+                              onClick={() => setHireBasis(basis)}
+                              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                                hireBasis === basis
+                                  ? 'bg-amber-500 text-slate-950 shadow-md'
+                                  : 'bg-[#141b2d] border border-slate-400/15 text-slate-300 hover:border-amber-400/50'
+                              }`}
+                            >
+                              {basis}
+                            </button>
+                          ))}
                         </div>
                       </div>
                     </div>
-                  ))}
+
+                    <div className="pt-3 border-t border-slate-400/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span>{getOperatorLabel(activeMachine)}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <span>Low-Bed Transport Arranged from Badalkumbura</span>
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-5 rounded-2xl bg-[#0d121f] border border-slate-400/15 space-y-4">
+                    <div>
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-slate-400 mb-2.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                        <span>PURCHASE PREFERENCE</span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {['Outright Purchase', 'Yard Inspection First'].map((opt) => (
+                          <button
+                            key={opt}
+                            type="button"
+                            onClick={() => setBuyPref(opt)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+                              buyPref === opt
+                                ? 'bg-amber-500 text-slate-950 shadow-md'
+                                : 'bg-[#141b2d] border border-slate-400/15 text-slate-300 hover:border-amber-400/50'
+                            }`}
+                          >
+                            {opt}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-slate-400/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                        <span>{activeMachine.condition || 'Showroom Inspected Unit'}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <span>Low-Bed Delivery Arranged from Badalkumbura</span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+
+                {/* Bottom Action Bar */}
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                  <a
+                    href={`tel:+${WHATSAPP_NUMBER}`}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0d121f] border border-slate-400/20 hover:border-amber-400/60 text-sm font-bold text-white transition"
+                  >
+                    <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                    <span>Call Yard: 077 890 4422</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openMachineWhatsApp(activeMachine, quoteMode, {
+                        fuelPref,
+                        hireBasis,
+                        buyPref
+                      })
+                    }
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-110 text-white font-bold text-xs sm:text-sm tracking-wide uppercase shadow-lg shadow-emerald-950/50 transition"
+                  >
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span>DISPATCH / QUOTE VIA WHATSAPP</span>
+                  </button>
+                </div>
               </div>
             </motion.div>
           </div>
