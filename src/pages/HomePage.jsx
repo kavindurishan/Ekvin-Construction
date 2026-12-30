@@ -1101,7 +1101,7 @@ export default function HomePage() {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          openMachineModal(m, machineryMode === 'buy' ? 'buy' : 'rent');
+                          openMachineModal(m, defaultModalMode);
                         }}
                         className="keep-light-text inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-md shadow-[#25D366]/20 transition"
                       >
