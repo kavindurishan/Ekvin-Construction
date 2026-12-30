@@ -1404,7 +1404,7 @@ export default function HomePage() {
               <img
                 src="/assets/logo/krm-logo.png"
                 alt="KRM Technologies"
-                className="no-blueprint h-4 w-auto object-contain group-hover:scale-105 transition-transform"
+                className="no-blueprint h-7 w-auto object-contain group-hover:scale-105 transition-transform"
               />
               <span>
                 Engineered by <span className="text-sky-400 font-semibold group-hover:underline">KRM Technologies</span> · A{' '}
