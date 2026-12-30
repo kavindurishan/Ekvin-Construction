@@ -313,14 +313,33 @@ export default function AdminPage() {
     setUploading(true);
     try {
       const { url, fileName } = await api.uploadPdf(file);
-      setSiteForm((prev) => ({
-        ...prev,
+      const nextForm = {
+        ...siteForm,
         companyProfileUrl: url,
         companyProfileName: fileName || 'Ekvin-Company-Profile.pdf'
-      }));
-      showToast('Company Profile PDF uploaded! Click Save Site Details to publish.');
+      };
+      setSiteForm(nextForm);
+      await api.updateSettings(nextForm);
+      notifyPublicTabs();
+      showToast('Company Profile PDF uploaded & published live!');
     } catch (err) {
       showToast(`PDF upload failed: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  async function handlePdfRemove() {
+    if (!window.confirm('Remove Company Profile PDF from the website?')) return;
+    setUploading(true);
+    try {
+      const nextForm = { ...siteForm, companyProfileUrl: '', companyProfileName: '' };
+      setSiteForm(nextForm);
+      await api.updateSettings(nextForm);
+      notifyPublicTabs();
+      showToast('Company Profile PDF removed.');
+    } catch (err) {
+      showToast(err.message);
     } finally {
       setUploading(false);
     }
@@ -1095,27 +1114,43 @@ export default function AdminPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-                <div>
-                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    PDF File URL (or Upload Below)
-                  </label>
-                  <input
-                    placeholder="/uploads/... or https://..."
-                    value={siteForm.companyProfileUrl || ''}
-                    onChange={(e) => setSiteForm({ ...siteForm, companyProfileUrl: e.target.value })}
-                    className={INPUT_CLASS}
-                  />
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-dashed border-slate-300">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center shrink-0">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold text-[#041c44] truncate">
+                      {siteForm.companyProfileUrl
+                        ? siteForm.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'
+                        : 'No Company Profile PDF uploaded'}
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      {siteForm.companyProfileUrl
+                        ? 'Live on website — clients can download directly'
+                        : 'Upload a PDF file (Max 20MB) to show the download button on the site'}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition">
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#041c44] to-sky-600 hover:brightness-110 text-white text-xs font-bold shadow-sm transition">
                     <Upload className="w-4 h-4" />
-                    <span>{uploading ? 'Uploading PDF...' : 'Upload PDF (Max 20MB)'}</span>
+                    <span>
+                      {uploading
+                        ? 'Uploading...'
+                        : siteForm.companyProfileUrl
+                          ? 'Replace PDF'
+                          : 'Upload PDF'}
+                    </span>
                     <input
                       type="file"
                       accept="application/pdf,.pdf"
                       className="hidden"
-                      onChange={(e) => handlePdfUpload(e.target.files?.[0])}
+                      onChange={(e) => {
+                        handlePdfUpload(e.target.files?.[0]);
+                        e.target.value = '';
+                      }}
                     />
                   </label>
 
@@ -1125,13 +1160,14 @@ export default function AdminPage() {
                         href={siteForm.companyProfileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#041c44] text-xs font-bold transition"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-[#041c44] text-xs font-bold transition"
                       >
-                        <Download className="w-3.5 h-3.5" /> Preview PDF
+                        <Download className="w-3.5 h-3.5" /> Preview
                       </a>
                       <button
                         type="button"
-                        onClick={() => setSiteForm({ ...siteForm, companyProfileUrl: '' })}
+                        disabled={uploading}
+                        onClick={handlePdfRemove}
                         className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold transition"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Remove
@@ -1140,15 +1176,6 @@ export default function AdminPage() {
                   )}
                 </div>
               </div>
-
-              {siteForm.companyProfileUrl && (
-                <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
-                  <FileText className="w-4 h-4 text-sky-600 shrink-0" />
-                  <span className="truncate font-medium">
-                    {siteForm.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'}
-                  </span>
-                </div>
-              )}
             </div>
 
             <div className="flex justify-end">
