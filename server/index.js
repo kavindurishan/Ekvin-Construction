@@ -151,6 +151,7 @@ app.put('/api/settings', requireAdmin, async (req, res) => {
       'companyProfileUrl',
       'companyProfileName',
       'facebookUrl',
+      'tiktokUrl',
       'linkedinUrl',
       'instagramUrl'
     ];
