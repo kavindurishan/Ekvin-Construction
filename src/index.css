@@ -11,8 +11,13 @@
   }
 
   h1, h2, h3, h4 {
-    font-family: 'Syne', 'Space Grotesk', system-ui, sans-serif;
-    letter-spacing: -0.025em;
+    font-family: 'Plus Jakarta Sans', 'Space Grotesk', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  /* Prevent descender clipping (g, j, p, q, y) on gradient clipped text */
+  .bg-clip-text {
+    padding-bottom: 0.08em;
   }
 }
 
