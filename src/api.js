@@ -42,6 +42,11 @@ export const api = {
     fd.append('image', file);
     return request('/upload', { method: 'POST', body: fd });
   },
+  uploadPdf: (file) => {
+    const fd = new FormData();
+    fd.append('file', file);
+    return request('/upload-pdf', { method: 'POST', body: fd });
+  },
 
   // Admin Projects CRUD
   createProject: (payload) => request('/projects', { method: 'POST', body: JSON.stringify(payload) }),
