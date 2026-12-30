@@ -12,6 +12,8 @@ const siteSettingsSchema = new mongoose.Schema(
     cidaBadge: { type: String, default: 'CIDA CS2 · ISO 9001:2015 · SRI LANKA' },
     cidaReg: { type: String, default: 'CIDA Reg No: CS2-8840 · ISO 9001:2015' },
     transportNote: { type: String, default: 'Low-Bed Transport Arranged from Badalkumbura' },
+    companyProfileUrl: { type: String, default: '' },
+    companyProfileName: { type: String, default: 'Ekvin-Construction-Company-Profile.pdf' },
     facebookUrl: { type: String, default: '' },
     linkedinUrl: { type: String, default: '' },
     instagramUrl: { type: String, default: '' }
