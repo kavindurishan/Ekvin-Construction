@@ -163,7 +163,9 @@ body.light-mode .photo-badge {
 
 /* Preserve solid gradient button text colors in Light Mode */
 body.light-mode section:not(#top) button.bg-gradient-to-r.from-blue-600,
-body.light-mode section:not(#top) a.bg-gradient-to-r.from-blue-600 {
+body.light-mode section:not(#top) a.bg-gradient-to-r.from-blue-600,
+body.light-mode section:not(#top) button.bg-gradient-to-r.from-emerald-600,
+body.light-mode section:not(#top) a.bg-gradient-to-r.from-emerald-600 {
   color: #ffffff !important;
 }
 
