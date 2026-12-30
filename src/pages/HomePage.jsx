@@ -26,7 +26,20 @@ import HeroCanvas from '../components/HeroCanvas';
 import XRaySlider from '../components/XRaySlider';
 import RadarMap from '../components/RadarMap';
 
-const WHATSAPP_NUMBER = '94778904422';
+const DEFAULT_SITE = {
+  whatsappNumber: '94778904422',
+  whatsappDisplay: '+94 77 890 4422',
+  hotline: '+94 11 245 8890',
+  email: 'ekvinconstruction@gmail.com',
+  address: 'No. 280, Monaragala Road, Badalkumbura',
+  hqShort: 'Badalkumbura, Sri Lanka · Est. 2015',
+  cidaBadge: 'CIDA CS2 · ISO 9001:2015 · SRI LANKA',
+  cidaReg: 'CIDA Reg No: CS2-8840 · ISO 9001:2015',
+  transportNote: 'Low-Bed Transport Arranged from Badalkumbura',
+  facebookUrl: '',
+  linkedinUrl: '',
+  instagramUrl: ''
+};
 const CATEGORIES = ['All', 'Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'];
 
 function WhatsAppIcon({ className = 'w-4 h-4' }) {
@@ -53,7 +66,11 @@ const NAV_ITEMS = [
 export default function HomePage() {
   const [projects, setProjects] = useState([]);
   const [machinery, setMachinery] = useState([]);
+  const [site, setSite] = useState(DEFAULT_SITE);
   const [loading, setLoading] = useState(true);
+
+  const waNumber = String(site.whatsappNumber || DEFAULT_SITE.whatsappNumber).replace(/[^\d]/g, '') || '94778904422';
+  const hotlineHref = `tel:${String(site.hotline || DEFAULT_SITE.hotline).replace(/[^\d+]/g, '')}`;
 
   const [elevation, setElevation] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -109,9 +126,14 @@ export default function HomePage() {
   // Live data loader from MongoDB
   const fetchLiveData = useCallback(async (silent = false) => {
     try {
-      const [projData, machData] = await Promise.all([api.getProjects(), api.getMachinery()]);
+      const [projData, machData, settingsData] = await Promise.all([
+        api.getProjects(),
+        api.getMachinery(),
+        api.getSettings().catch(() => null)
+      ]);
       setProjects(projData);
       setMachinery(machData);
+      if (settingsData) setSite((prev) => ({ ...prev, ...settingsData }));
       setActiveProject((curr) => (curr ? projData.find((p) => p._id === curr._id) || null : null));
     } catch (err) {
       if (!silent) console.error('API load error:', err);
@@ -131,7 +153,7 @@ export default function HomePage() {
       es.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);
-          if (msg.type === 'projects' || msg.type === 'machinery') {
+          if (msg.type === 'projects' || msg.type === 'machinery' || msg.type === 'settings') {
             fetchLiveData(true);
           }
         } catch {}
@@ -268,14 +290,14 @@ export default function HomePage() {
       mode === 'buy'
         ? `Hello Ekvin Construction!\nI would like a PURCHASE quote:\n• Machine: ${machine.name}\n• Category: ${machine.category}\n• Preference: ${opts.buyPref || 'Outright Purchase'}\n• Condition: ${machine.condition || 'Fleet Ready'}\n\nPlease share the current price and yard inspection details.`
         : `Hello Ekvin Construction!\nI would like a RENTAL dispatch / quote:\n• Machine: ${machine.name}\n• Category: ${machine.category}\n• Fuel & Rate: ${opts.fuelPref || 'Wet Rate (With Diesel)'}\n• Hire Basis: ${opts.hireBasis || 'Monthly'}\n• Operator: ${getOperatorLabel(machine)}\n\nPlease share your current pricing and availability.`;
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   }
 
   function openFleetWhatsApp() {
     const text = encodeURIComponent(
       'Hello Ekvin Construction!\nI would like to inquire about your Rent & Buy heavy machinery fleet prices and availability.'
     );
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank', 'noopener');
   }
 
   async function handleContactSubmit(e) {
@@ -298,7 +320,7 @@ export default function HomePage() {
         contact.message || 'I would like to discuss a construction project / machinery rental.'
       }`
     );
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${text}`, '_blank', 'noopener');
+    window.open(`https://wa.me/${waNumber}?text=${text}`, '_blank', 'noopener');
   }
 
   return (
@@ -550,7 +572,7 @@ export default function HomePage() {
             className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-sky-500/12 border border-sky-400/35 backdrop-blur-md font-mono text-[11px] font-semibold tracking-[0.2em] text-sky-300 mb-7 shadow-[0_0_24px_rgba(56,189,248,0.15)]"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]" />
-            CIDA CS2 · ISO 9001:2015 · SRI LANKA
+            {site.cidaBadge}
           </motion.div>
 
           {/* Monumental EKVIN CONSTRUCTION Title */}
@@ -1059,7 +1081,7 @@ export default function HomePage() {
 
                     <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-5 mt-auto">
                       <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span className="truncate">Low-Bed Transport Arranged from Badalkumbura</span>
+                      <span className="truncate">{site.transportNote}</span>
                     </div>
 
                     <div className="flex items-center justify-between gap-3 pt-1">
@@ -1117,21 +1139,21 @@ export default function HomePage() {
                   <MapPin className="w-5 h-5 text-sky-400 shrink-0" />
                   <div>
                     <strong className="block text-white">Head Office &amp; Main Plant Yard</strong>
-                    <span className="text-slate-400">No. 280, Monaragala Road, Badalkumbura</span>
+                    <span className="text-slate-400">{site.address}</span>
                   </div>
                 </div>
                 <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
                   <Phone className="w-5 h-5 text-amber-400 shrink-0" />
                   <div>
                     <strong className="block text-white">24/7 Machinery &amp; Project Hotline</strong>
-                    <span className="text-slate-400">+94 11 245 8890 · +94 77 890 4422</span>
+                    <span className="text-slate-400">{site.hotline} · {site.whatsappDisplay}</span>
                   </div>
                 </div>
                 <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
                   <Mail className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div>
                     <strong className="block text-white">Tenders &amp; Fleet Sales</strong>
-                    <span className="text-slate-400">ekvinconstruction@gmail.com</span>
+                    <span className="text-slate-400">{site.email}</span>
                   </div>
                 </div>
               </div>
@@ -1265,8 +1287,8 @@ export default function HomePage() {
               </div>
 
               <div className="font-mono text-[11px] text-slate-500 leading-relaxed">
-                CIDA Reg No: CS2-8840 · ISO 9001:2015<br />
-                Badalkumbura, Sri Lanka · Est. 2015
+                {site.cidaReg}<br />
+                {site.hqShort}
               </div>
             </div>
 
@@ -1315,7 +1337,9 @@ export default function HomePage() {
               </p>
               <div className="flex items-center gap-2.5">
                 <a
-                  href="#contact"
+                  href={site.facebookUrl || '#contact'}
+                  target={site.facebookUrl ? '_blank' : undefined}
+                  rel={site.facebookUrl ? 'noopener noreferrer' : undefined}
                   aria-label="Facebook"
                   className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-sky-400 hover:text-sky-400 transition"
                 >
@@ -1330,14 +1354,18 @@ export default function HomePage() {
                   <MessageCircle className="w-4 h-4" />
                 </button>
                 <a
-                  href="#contact"
+                  href={site.linkedinUrl || '#contact'}
+                  target={site.linkedinUrl ? '_blank' : undefined}
+                  rel={site.linkedinUrl ? 'noopener noreferrer' : undefined}
                   aria-label="LinkedIn"
                   className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-sky-400 hover:text-sky-400 transition"
                 >
                   <Linkedin className="w-4 h-4" />
                 </a>
                 <a
-                  href="#contact"
+                  href={site.instagramUrl || '#contact'}
+                  target={site.instagramUrl ? '_blank' : undefined}
+                  rel={site.instagramUrl ? 'noopener noreferrer' : undefined}
                   aria-label="Instagram"
                   className="w-10 h-10 rounded-xl bg-white/[0.04] border border-slate-400/20 flex items-center justify-center text-slate-300 hover:border-amber-400 hover:text-amber-400 transition"
                 >
@@ -1357,7 +1385,7 @@ export default function HomePage() {
 
               <div className="space-y-2.5">
                 <a
-                  href="tel:+94112458890"
+                  href={hotlineHref}
                   className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-amber-400/50 transition"
                 >
                   <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
@@ -1365,7 +1393,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">GENERAL HOTLINE</div>
-                    <div className="font-mono text-xs font-bold text-amber-400">+94 11 245 8890</div>
+                    <div className="font-mono text-xs font-bold text-amber-400">{site.hotline}</div>
                   </div>
                 </a>
 
@@ -1379,12 +1407,12 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">WHATSAPP DISPATCH DESK</div>
-                    <div className="font-mono text-xs font-bold text-emerald-400">+94 77 890 4422</div>
+                    <div className="font-mono text-xs font-bold text-emerald-400">{site.whatsappDisplay}</div>
                   </div>
                 </button>
 
                 <a
-                  href="mailto:ekvinconstruction@gmail.com"
+                  href={`mailto:${site.email}`}
                   className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-sky-400/50 transition"
                 >
                   <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
@@ -1392,7 +1420,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">TENDER &amp; CORPORATE EMAIL</div>
-                    <div className="font-mono text-xs text-slate-200 truncate">ekvinconstruction@gmail.com</div>
+                    <div className="font-mono text-xs text-slate-200 truncate">{site.email}</div>
                   </div>
                 </a>
 
@@ -1402,7 +1430,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">HEAD OFFICE &amp; PLANT YARD</div>
-                    <div className="text-xs text-slate-300 leading-snug">No. 280, Monaragala Road, Badalkumbura</div>
+                    <div className="text-xs text-slate-300 leading-snug">{site.address}</div>
                   </div>
                 </div>
               </div>
@@ -1833,7 +1861,7 @@ export default function HomePage() {
                       </span>
                       <span className="inline-flex items-center gap-1.5">
                         <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                        <span>Low-Bed Transport Arranged from Badalkumbura</span>
+                        <span>{site.transportNote}</span>
                       </span>
                     </div>
                   </div>
@@ -1878,13 +1906,13 @@ export default function HomePage() {
                 {/* Bottom Action Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
                   <a
-                    href={`tel:+${WHATSAPP_NUMBER}`}
+                    href={`tel:+${waNumber}`}
                     className="group inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 hover:border-amber-400/50 text-xs font-semibold text-slate-200 hover:text-white transition"
                   >
                     <span className="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
                       <Phone className="w-3 h-3" />
                     </span>
-                    <span>077 890 4422</span>
+                    <span>{site.whatsappDisplay}</span>
                   </a>
 
                   <button
