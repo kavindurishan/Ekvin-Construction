@@ -4,6 +4,7 @@ import {
   Menu,
   X,
   ArrowRight,
+  ArrowUp,
   MapPin,
   Phone,
   Mail,
@@ -56,6 +57,7 @@ export default function HomePage() {
 
   const [elevation, setElevation] = useState(0);
   const [scrolled, setScrolled] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [activeSection, setActiveSection] = useState('top');
   const [mobileMenu, setMobileMenu] = useState(false);
   const navLockUntilRef = useRef(0);
@@ -170,6 +172,7 @@ export default function HomePage() {
     const onScroll = () => {
       const sy = window.scrollY;
       setScrolled(sy > 35);
+      setShowScrollTop(sy > 360);
       const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       setElevation(Math.round(Math.min(1, Math.max(0, sy / maxS)) * 142));
 
@@ -325,6 +328,29 @@ export default function HomePage() {
           >
             {toast}
           </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Floating Blue Back-to-Top Shortcut Button */}
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            type="button"
+            aria-label="Back to top"
+            title="Back to top"
+            initial={{ opacity: 0, scale: 0.8, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 18 }}
+            whileHover={{ y: -3, scale: 1.07 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={() => {
+              selectNavSection('top');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-blue-600 via-sky-500 to-blue-700 text-white border border-sky-300/40 shadow-[0_10px_28px_rgba(14,165,233,0.45)] hover:shadow-[0_14px_34px_rgba(14,165,233,0.65)] flex items-center justify-center transition-shadow"
+          >
+            <ArrowUp className="w-5 h-5 stroke-[2.5]" />
+          </motion.button>
         )}
       </AnimatePresence>
 
