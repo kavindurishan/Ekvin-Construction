@@ -92,6 +92,7 @@ export default function HomePage() {
   const [projectStatus, setProjectStatus] = useState('All'); // 'All' | 'Ongoing' | 'Completed'
   const [projectPage, setProjectPage] = useState(0);
   const [machineryMode, setMachineryMode] = useState('all'); // 'all' | 'rent' | 'buy'
+  const [machineryPage, setMachineryPage] = useState(0);
 
   // Interactive Drawers / Modals
   const [activeProject, setActiveProject] = useState(null);
@@ -269,6 +270,23 @@ export default function HomePage() {
     const start = safeProjectPage * PROJECTS_PER_PAGE;
     return filteredProjects.slice(start, start + PROJECTS_PER_PAGE);
   }, [filteredProjects, safeProjectPage]);
+
+  const MACHINERY_PER_PAGE = 6;
+  const filteredMachinery = useMemo(() => {
+    return machinery.filter((m) => {
+      const modes = Array.isArray(m.modes) && m.modes.length > 0 ? m.modes : ['rent', 'buy'];
+      if (machineryMode === 'rent') return modes.includes('rent');
+      if (machineryMode === 'buy') return modes.includes('buy');
+      return true;
+    });
+  }, [machinery, machineryMode]);
+
+  const totalMachineryPages = Math.max(1, Math.ceil(filteredMachinery.length / MACHINERY_PER_PAGE));
+  const safeMachineryPage = Math.min(machineryPage, totalMachineryPages - 1);
+  const paginatedMachinery = useMemo(() => {
+    const start = safeMachineryPage * MACHINERY_PER_PAGE;
+    return filteredMachinery.slice(start, start + MACHINERY_PER_PAGE);
+  }, [filteredMachinery, safeMachineryPage]);
 
   function getOperatorLabel(machine) {
     const raw = String(machine?.details?.operatorIncluded || '').toLowerCase();
@@ -996,7 +1014,10 @@ export default function HomePage() {
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setMachineryMode(t.id)}
+                  onClick={() => {
+                    setMachineryMode(t.id);
+                    setMachineryPage(0);
+                  }}
                   className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
                     machineryMode === t.id
                       ? t.id === 'buy'
@@ -1020,102 +1041,150 @@ export default function HomePage() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {machinery
-              .filter((m) => {
-                const modes = Array.isArray(m.modes) && m.modes.length > 0 ? m.modes : ['rent', 'buy'];
-                if (machineryMode === 'rent') return modes.includes('rent');
-                if (machineryMode === 'buy') return modes.includes('buy');
-                return true;
-              })
-              .map((m) => {
-              const modes = Array.isArray(m.modes) && m.modes.length > 0 ? m.modes : ['rent', 'buy'];
-              const showRent = modes.includes('rent') && (machineryMode === 'all' || machineryMode === 'rent');
-              const showBuy = modes.includes('buy') && (machineryMode === 'all' || machineryMode === 'buy');
-              const defaultModalMode = showRent && !showBuy ? 'rent' : showBuy && !showRent ? 'buy' : machineryMode === 'buy' ? 'buy' : 'rent';
-              const operatorText = getOperatorLabel(m);
-
-              return (
-                <motion.article
-                  key={m._id}
-                  whileHover={{ y: -6 }}
-                  onClick={() => openMachineModal(m, defaultModalMode)}
-                  className="theme-card group cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
+          {paginatedMachinery.length === 0 ? (
+            <div className="theme-card p-12 rounded-3xl bg-[#0b1120] border border-slate-400/15 text-center text-slate-400">
+              No machinery found for this filter.
+            </div>
+          ) : (
+            <>
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${machineryMode}-${safeMachineryPage}`}
+                  initial={{ opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -24 }}
+                  transition={{ duration: 0.25 }}
+                  className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"
                 >
-                  <div className="relative aspect-[16/10] bg-[#02050c] overflow-hidden">
-                    <img
-                      src={m.image}
-                      alt={m.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
-                    <div className="absolute top-3 left-3 right-3 flex justify-between items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider shadow-md">
-                        {m.category} · FLEET READY
-                      </span>
-                      <span className="photo-badge px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
-                        {m.availability || 'Available'}
-                      </span>
-                    </div>
-                  </div>
+                  {paginatedMachinery.map((m) => {
+                    const modes = Array.isArray(m.modes) && m.modes.length > 0 ? m.modes : ['rent', 'buy'];
+                    const showRent = modes.includes('rent') && (machineryMode === 'all' || machineryMode === 'rent');
+                    const showBuy = modes.includes('buy') && (machineryMode === 'all' || machineryMode === 'buy');
+                    const defaultModalMode = showRent && !showBuy ? 'rent' : showBuy && !showRent ? 'buy' : machineryMode === 'buy' ? 'buy' : 'rent';
+                    const operatorText = getOperatorLabel(m);
 
-                  <div className="p-5 flex flex-col flex-1">
-                    <div className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
-                      {m.brand}
-                    </div>
-                    <h3 className="text-xl font-bold mb-4 group-hover:text-amber-400 transition-colors">
-                      {m.name}
-                    </h3>
-
-                    {/* Clean Detail Boxes (Operator & Rate Terms) */}
-                    <div className="grid grid-cols-2 gap-3 mb-4">
-                      <div className="p-3 rounded-xl bg-[#050810]/70 border border-slate-400/15">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1">
-                          OPERATOR
-                        </div>
-                        <div className="text-xs font-bold text-amber-400 leading-snug">
-                          {operatorText}
-                        </div>
-                      </div>
-                      <div className="p-3 rounded-xl bg-[#050810]/70 border border-slate-400/15">
-                        <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1">
-                          RATE TERMS
-                        </div>
-                        <div className="text-xs font-bold text-amber-400 leading-snug">
-                          Contact for Pricing
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-5 mt-auto">
-                      <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span className="truncate">{site.transportNote}</span>
-                    </div>
-
-                    <div className="flex items-center justify-between gap-3 pt-1">
-                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                        Instant Quote
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openMachineModal(m, defaultModalMode);
-                        }}
-                        className="keep-light-text inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-md shadow-[#25D366]/20 transition"
+                    return (
+                      <motion.article
+                        key={m._id}
+                        whileHover={{ y: -6 }}
+                        onClick={() => openMachineModal(m, defaultModalMode)}
+                        className="theme-card group cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
                       >
-                        <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                        <span>
-                          {showRent && showBuy ? 'Rent / Buy' : showBuy ? 'Buy' : 'Rent'}
-                        </span>
-                      </button>
-                    </div>
-                  </div>
-                </motion.article>
-              );
-            })}
-          </div>
+                        <div className="relative aspect-[16/10] bg-[#02050c] overflow-hidden">
+                          <img
+                            src={m.image}
+                            alt={m.name}
+                            loading="lazy"
+                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
+                          <div className="absolute top-3 left-3 right-3 flex justify-between items-center gap-2">
+                            <span className="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider shadow-md">
+                              {m.category} · FLEET READY
+                            </span>
+                            <span className="photo-badge px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
+                              {m.availability || 'Available'}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="p-5 flex flex-col flex-1">
+                          <div className="font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-1">
+                            {m.brand}
+                          </div>
+                          <h3 className="text-xl font-bold mb-4 group-hover:text-amber-400 transition-colors">
+                            {m.name}
+                          </h3>
+
+                          {/* Clean Detail Boxes (Operator & Rate Terms) */}
+                          <div className="grid grid-cols-2 gap-3 mb-4">
+                            <div className="p-3 rounded-xl bg-[#050810]/70 border border-slate-400/15">
+                              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+                                OPERATOR
+                              </div>
+                              <div className="text-xs font-bold text-amber-400 leading-snug">
+                                {operatorText}
+                              </div>
+                            </div>
+                            <div className="p-3 rounded-xl bg-[#050810]/70 border border-slate-400/15">
+                              <div className="font-mono text-[10px] uppercase tracking-wider text-slate-500 mb-1">
+                                RATE TERMS
+                              </div>
+                              <div className="text-xs font-bold text-amber-400 leading-snug">
+                                Contact for Pricing
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-5 mt-auto">
+                            <Gauge className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                            <span className="truncate">{site.transportNote}</span>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-3 pt-1">
+                            <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                              Instant Quote
+                            </span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openMachineModal(m, defaultModalMode);
+                              }}
+                              className="keep-light-text inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-md shadow-[#25D366]/20 transition"
+                            >
+                              <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                              <span>
+                                {showRent && showBuy ? 'Rent / Buy' : showBuy ? 'Buy' : 'Rent'}
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      </motion.article>
+                    );
+                  })}
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Pagination Arrows Bar (Non-Wrapping: Stops at First & Last Page) */}
+              <div className="mt-10 flex items-center justify-between gap-4">
+                <div className="font-mono text-xs text-slate-400">
+                  Showing{' '}
+                  <strong className="text-white">
+                    {safeMachineryPage * MACHINERY_PER_PAGE + 1}–
+                    {Math.min((safeMachineryPage + 1) * MACHINERY_PER_PAGE, filteredMachinery.length)}
+                  </strong>{' '}
+                  of <strong className="text-white">{filteredMachinery.length}</strong> machines
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <button
+                    type="button"
+                    disabled={safeMachineryPage === 0}
+                    onClick={() => setMachineryPage((p) => Math.max(0, p - 1))}
+                    aria-label="Previous machinery"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-sky-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+
+                  <span className="font-mono text-xs px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-slate-400/20">
+                    {safeMachineryPage + 1} / {totalMachineryPages}
+                  </span>
+
+                  <button
+                    type="button"
+                    disabled={safeMachineryPage >= totalMachineryPages - 1}
+                    onClick={() => setMachineryPage((p) => Math.min(totalMachineryPages - 1, p + 1))}
+                    aria-label="Next machinery"
+                    className="w-10 h-10 rounded-full bg-white/[0.06] border border-slate-400/25 hover:border-amber-400 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
