@@ -956,7 +956,7 @@ export default function HomePage() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
                     <div className="absolute top-3 left-3 right-3 flex justify-between items-center gap-2">
-                      <span className="photo-badge px-2.5 py-1 rounded-md bg-amber-500/95 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider">
+                      <span className="px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider shadow-md">
                         {m.category} · FLEET READY
                       </span>
                       <span className="photo-badge px-2.5 py-1 rounded-full bg-emerald-500/20 backdrop-blur border border-emerald-400/50 font-mono text-[10px] font-bold text-emerald-300">
