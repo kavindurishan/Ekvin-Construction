@@ -1117,7 +1117,7 @@ export default function HomePage() {
                   <MapPin className="w-5 h-5 text-sky-400 shrink-0" />
                   <div>
                     <strong className="block text-white">Head Office &amp; Main Plant Yard</strong>
-                    <span className="text-slate-400">Badalkumbura, Monaragala District, Sri Lanka</span>
+                    <span className="text-slate-400">No. 280, Monaragala Road, Badalkumbura</span>
                   </div>
                 </div>
                 <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
@@ -1131,7 +1131,7 @@ export default function HomePage() {
                   <Mail className="w-5 h-5 text-emerald-400 shrink-0" />
                   <div>
                     <strong className="block text-white">Tenders &amp; Fleet Sales</strong>
-                    <span className="text-slate-400">projects@ekvinconstruction.lk</span>
+                    <span className="text-slate-400">ekvinconstruction@gmail.com</span>
                   </div>
                 </div>
               </div>
@@ -1384,7 +1384,7 @@ export default function HomePage() {
                 </button>
 
                 <a
-                  href="mailto:projects@ekvinconstruction.lk"
+                  href="mailto:ekvinconstruction@gmail.com"
                   className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-sky-400/50 transition"
                 >
                   <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
@@ -1392,7 +1392,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">TENDER &amp; CORPORATE EMAIL</div>
-                    <div className="font-mono text-xs text-slate-200 truncate">projects@ekvinconstruction.lk</div>
+                    <div className="font-mono text-xs text-slate-200 truncate">ekvinconstruction@gmail.com</div>
                   </div>
                 </a>
 
@@ -1402,7 +1402,7 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <div className="font-mono text-[9px] uppercase tracking-wider text-slate-500">HEAD OFFICE &amp; PLANT YARD</div>
-                    <div className="text-xs text-slate-300 leading-snug">Badalkumbura, Monaragala District, Sri Lanka</div>
+                    <div className="text-xs text-slate-300 leading-snug">No. 280, Monaragala Road, Badalkumbura</div>
                   </div>
                 </div>
               </div>
