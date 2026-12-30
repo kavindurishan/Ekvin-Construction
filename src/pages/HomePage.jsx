@@ -74,6 +74,10 @@ export default function HomePage() {
 
   const waNumber = String(site.whatsappNumber || DEFAULT_SITE.whatsappNumber).replace(/[^\d]/g, '') || '94778904422';
   const hotlineHref = `tel:${String(site.hotline || DEFAULT_SITE.hotline).replace(/[^\d+]/g, '')}`;
+  const whatsappCallHref = `tel:+${waNumber}`;
+  const emailHref = `mailto:${site.email || DEFAULT_SITE.email}?subject=${encodeURIComponent(
+    'Project / Machinery Inquiry — Ekvin Construction'
+  )}`;
 
   const [elevation, setElevation] = useState(0);
   const [scrolled, setScrolled] = useState(false);
@@ -1238,20 +1242,45 @@ export default function HomePage() {
                     <span className="text-slate-400">{site.address}</span>
                   </div>
                 </div>
-                <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
-                  <Phone className="w-5 h-5 text-amber-400 shrink-0" />
-                  <div>
+                <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-amber-400/40 transition">
+                  <Phone className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="min-w-0">
                     <strong className="block text-white">24/7 Machinery &amp; Project Hotline</strong>
-                    <span className="text-slate-400">{site.hotline} · {site.whatsappDisplay}</span>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-400 mt-0.5">
+                      <a
+                        href={hotlineHref}
+                        title={`Call ${site.hotline}`}
+                        className="hover:text-sky-600 underline-offset-2 hover:underline font-medium transition"
+                      >
+                        {site.hotline}
+                      </a>
+                      <span className="opacity-50">·</span>
+                      <a
+                        href={whatsappCallHref}
+                        title={`Call ${site.whatsappDisplay}`}
+                        className="hover:text-sky-600 underline-offset-2 hover:underline font-medium transition"
+                      >
+                        {site.whatsappDisplay}
+                      </a>
+                    </div>
                   </div>
                 </div>
-                <div className="flex gap-3.5 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15">
-                  <Mail className="w-5 h-5 text-emerald-400 shrink-0" />
-                  <div>
-                    <strong className="block text-white">Tenders &amp; Fleet Sales</strong>
-                    <span className="text-slate-400">{site.email}</span>
+                <a
+                  href={emailHref}
+                  title={`Send email to ${site.email}`}
+                  className="flex items-center justify-between gap-3 p-4 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-emerald-400/50 transition group"
+                >
+                  <div className="flex gap-3.5 min-w-0">
+                    <Mail className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                    <div className="min-w-0">
+                      <strong className="block text-white">Tenders &amp; Fleet Sales</strong>
+                      <span className="text-slate-400 group-hover:text-sky-600 underline-offset-2 group-hover:underline block truncate transition">
+                        {site.email}
+                      </span>
+                    </div>
                   </div>
-                </div>
+                  <ArrowUpRight className="w-4 h-4 text-emerald-500 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </a>
                 {site.companyProfileUrl && (
                   <a
                     href={site.companyProfileUrl}
@@ -1528,7 +1557,7 @@ export default function HomePage() {
                 </button>
 
                 <a
-                  href={`mailto:${site.email}`}
+                  href={emailHref}
                   className="flex items-center gap-3 p-3 rounded-xl bg-white/[0.03] border border-slate-400/15 hover:border-sky-400/50 transition"
                 >
                   <div className="w-9 h-9 rounded-full bg-white/5 border border-slate-400/20 flex items-center justify-center shrink-0 text-slate-200">
