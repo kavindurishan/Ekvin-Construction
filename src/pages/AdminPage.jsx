@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Building2,
   Truck,
@@ -11,10 +11,15 @@ import {
   LogOut,
   Upload,
   ArrowLeft,
-  ShieldCheck,
   Delete,
   Lock,
-  X
+  X,
+  Search,
+  Phone,
+  Mail,
+  MapPin,
+  CheckCircle2,
+  Sparkles
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api';
 
@@ -57,6 +62,9 @@ function normalizeOperatorStatus(raw) {
   return 'Operator Included';
 }
 
+const INPUT_CLASS =
+  'w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition';
+
 export default function AdminPage() {
   const [token, setToken] = useState(getAdminToken());
   const [pin, setPin] = useState('');
@@ -64,6 +72,7 @@ export default function AdminPage() {
   const [pinChecking, setPinChecking] = useState(false);
 
   const [tab, setTab] = useState('projects'); // 'projects' | 'machinery' | 'inquiries'
+  const [search, setSearch] = useState('');
   const [projects, setProjects] = useState([]);
   const [machinery, setMachinery] = useState([]);
   const [inquiries, setInquiries] = useState([]);
@@ -114,7 +123,6 @@ export default function AdminPage() {
     if (!token) return;
     loadAll();
 
-    // Real-time SSE so new inquiries & updates appear automatically in Admin
     let es;
     try {
       es = new EventSource('/api/events');
@@ -219,6 +227,7 @@ export default function AdminPage() {
       setUploading(false);
     }
   }
+
   async function saveProject(e) {
     e.preventDefault();
     try {
@@ -247,7 +256,6 @@ export default function AdminPage() {
     loadAll();
   }
 
-  // Machinery Save / Delete
   async function saveMachine(e) {
     e.preventDefault();
     const payload = {
@@ -301,52 +309,96 @@ export default function AdminPage() {
     loadAll();
   }
 
+  const q = search.trim().toLowerCase();
+  const filteredProjects = useMemo(
+    () =>
+      !q
+        ? projects
+        : projects.filter((p) =>
+            `${p.title} ${p.location} ${p.category} ${p.status} ${p.year}`.toLowerCase().includes(q)
+          ),
+    [projects, q]
+  );
+
+  const filteredMachinery = useMemo(
+    () =>
+      !q
+        ? machinery
+        : machinery.filter((m) =>
+            `${m.name} ${m.brand} ${m.category} ${m.condition} ${m.availability}`.toLowerCase().includes(q)
+          ),
+    [machinery, q]
+  );
+
+  const filteredInquiries = useMemo(
+    () =>
+      !q
+        ? inquiries
+        : inquiries.filter((i) =>
+            `${i.name} ${i.email} ${i.phone} ${i.type} ${i.message} ${i.status}`.toLowerCase().includes(q)
+          ),
+    [inquiries, q]
+  );
+
+  const ongoingCount = projects.filter((p) => p.status === 'Ongoing').length;
+  const newInquiryCount = inquiries.filter((i) => i.status === 'New').length;
+
   // ========================================================================
-  // 6-DIGIT SECURITY PIN LOCK SCREEN
+  // 6-DIGIT SECURITY PIN LOCK SCREEN (LIGHT ARCHITECTURAL THEME)
   // ========================================================================
   if (!token) {
     return (
-      <div className="min-h-screen bg-[#050810] flex items-center justify-center p-6">
+      <div
+        className="min-h-screen bg-[#f4f7fb] text-slate-900 flex items-center justify-center p-6 relative overflow-hidden"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 20% 15%, rgba(14,165,233,0.12), transparent 45%), radial-gradient(circle at 82% 85%, rgba(245,158,11,0.1), transparent 45%), linear-gradient(rgba(15,23,42,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(15,23,42,0.035) 1px, transparent 1px)',
+          backgroundSize: '100% 100%, 100% 100%, 48px 48px, 48px 48px'
+        }}
+      >
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-sm p-8 rounded-3xl bg-[#0b1120] border border-sky-400/30 shadow-[0_30px_80px_rgba(0,0,0,0.7)]"
+          initial={{ opacity: 0, y: 20, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.35 }}
+          className="relative w-full max-w-sm p-8 rounded-3xl bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-[0_24px_70px_rgba(4,28,68,0.12)]"
         >
+          <div className="absolute top-0 inset-x-8 h-[3px] rounded-b-full bg-gradient-to-r from-blue-600 via-sky-400 to-amber-400" />
+
           <div className="flex justify-center mb-5">
             <motion.img
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
-              whileHover={{ scale: 1.06 }}
-              src="/assets/logo/ekvin-logo-light.png"
+              whileHover={{ scale: 1.05 }}
+              src="/assets/logo/ekvin-logo.png"
               alt="Ekvin Construction"
-              className="ekvin-logo-animated h-20 sm:h-24 w-auto object-contain"
+              className="h-16 sm:h-20 w-auto object-contain"
             />
           </div>
 
           <div className="text-center mb-6">
-            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-sky-400 mb-1">
-              <Lock className="w-3.5 h-3.5" /> RESTRICTED COMMAND ACCESS
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 font-mono text-[10px] font-bold tracking-widest text-sky-700 mb-2">
+              <Lock className="w-3 h-3" /> RESTRICTED COMMAND ACCESS
             </span>
-            <h1 className="text-2xl font-extrabold">Enter 6-Digit PIN</h1>
+            <h1 className="text-2xl font-extrabold text-[#041c44]">Enter 6-Digit PIN</h1>
           </div>
 
           {/* 6 PIN Dots */}
           <motion.div
             animate={pinError ? { x: [-8, 8, -6, 6, 0] } : { x: 0 }}
             transition={{ duration: 0.35 }}
-            className="flex justify-center gap-3 mb-5"
+            className="flex justify-center gap-2.5 mb-5"
           >
             {[0, 1, 2, 3, 4, 5].map((idx) => {
               const filled = idx < pin.length;
               return (
                 <div
                   key={idx}
-                  className={`w-11 h-12 rounded-xl border flex items-center justify-center font-mono text-xl font-bold transition-all ${
+                  className={`w-11 h-12 rounded-xl border-2 flex items-center justify-center font-mono text-xl font-bold transition-all ${
                     pinError
-                      ? 'border-rose-500 bg-rose-500/15 text-rose-400'
+                      ? 'border-rose-400 bg-rose-50 text-rose-600'
                       : filled
-                        ? 'border-sky-400 bg-sky-500/20 text-white shadow-[0_0_15px_rgba(14,165,233,0.35)]'
-                        : 'border-slate-400/20 bg-[#050810] text-slate-600'
+                        ? 'border-sky-500 bg-sky-50 text-[#041c44] shadow-[0_0_16px_rgba(14,165,233,0.22)]'
+                        : 'border-slate-200 bg-slate-50 text-slate-300'
                   }`}
                 >
                   {filled ? '●' : ''}
@@ -356,7 +408,7 @@ export default function AdminPage() {
           </motion.div>
 
           {pinError && (
-            <div className="text-center text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 py-2 px-3 rounded-xl mb-4">
+            <div className="text-center text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 py-2 px-3 rounded-xl mb-4">
               {pinError}
             </div>
           )}
@@ -369,7 +421,7 @@ export default function AdminPage() {
                 type="button"
                 disabled={pinChecking}
                 onClick={() => handleDigit(d)}
-                className="h-14 rounded-2xl bg-[#050810] border border-slate-400/15 hover:border-sky-400/60 hover:bg-sky-500/10 active:scale-95 font-display text-xl font-bold text-white transition-all"
+                className="h-14 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 active:scale-95 font-display text-xl font-bold text-[#041c44] shadow-sm transition-all"
               >
                 {d}
               </button>
@@ -380,7 +432,7 @@ export default function AdminPage() {
                 setPin('');
                 setPinError('');
               }}
-              className="h-14 rounded-2xl bg-white/[0.03] border border-slate-400/15 hover:border-amber-400/50 font-mono text-xs text-slate-400 hover:text-amber-300 transition"
+              className="h-14 rounded-2xl bg-slate-100/80 border border-slate-200 hover:border-amber-400 hover:bg-amber-50 font-mono text-xs font-bold text-slate-600 hover:text-amber-700 transition"
             >
               CLR
             </button>
@@ -388,7 +440,7 @@ export default function AdminPage() {
               type="button"
               disabled={pinChecking}
               onClick={() => handleDigit('0')}
-              className="h-14 rounded-2xl bg-[#050810] border border-slate-400/15 hover:border-sky-400/60 hover:bg-sky-500/10 active:scale-95 font-display text-xl font-bold text-white transition-all"
+              className="h-14 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 active:scale-95 font-display text-xl font-bold text-[#041c44] shadow-sm transition-all"
             >
               0
             </button>
@@ -398,18 +450,18 @@ export default function AdminPage() {
                 setPin((p) => p.slice(0, -1));
                 setPinError('');
               }}
-              className="h-14 rounded-2xl bg-white/[0.03] border border-slate-400/15 hover:border-rose-400/50 flex items-center justify-center text-slate-400 hover:text-rose-300 transition"
+              className="h-14 rounded-2xl bg-slate-100/80 border border-slate-200 hover:border-rose-300 hover:bg-rose-50 flex items-center justify-center text-slate-500 hover:text-rose-600 transition"
               aria-label="Backspace"
             >
               <Delete className="w-5 h-5" />
             </button>
           </div>
 
-          <div className="pt-4 border-t border-slate-400/15 flex items-center justify-between text-xs text-slate-400">
-            <Link to="/" className="hover:text-sky-400 inline-flex items-center gap-1">
-              <ArrowLeft className="w-3.5 h-3.5" /> Website
+          <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+            <Link to="/" className="hover:text-sky-600 font-semibold inline-flex items-center gap-1 transition">
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to Website
             </Link>
-            <span className="font-mono text-[10px] text-slate-500">Type on keyboard or tap</span>
+            <span className="font-mono text-[10px] text-slate-400">Keyboard or tap</span>
           </div>
         </motion.div>
       </div>
@@ -417,41 +469,55 @@ export default function AdminPage() {
   }
 
   // ========================================================================
-  // AUTHENTICATED ADMIN DASHBOARD
+  // AUTHENTICATED ADMIN DASHBOARD (LIGHT ARCHITECTURAL THEME)
   // ========================================================================
   return (
-    <div className="min-h-screen bg-[#050810] text-slate-100 pb-20">
-      {toast && (
-        <div className="fixed top-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#090f1d] border border-emerald-400 text-sm shadow-2xl">
-          {toast}
-        </div>
-      )}
+    <div className="min-h-screen bg-[#f4f7fb] text-slate-900 pb-20">
+      {/* Live Toast */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: -14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -14 }}
+            className="fixed top-6 right-6 z-[70] inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-[#041c44] text-white border border-sky-400/40 text-sm font-medium shadow-2xl"
+          >
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <span>{toast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Top Bar */}
-      <header className="sticky top-0 z-40 bg-[#090f1d]/90 backdrop-blur-xl border-b border-slate-400/15">
+      {/* Top Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/90 shadow-[0_4px_20px_rgba(4,28,68,0.04)]">
         <div className="mx-auto w-[min(1360px,94vw)] h-20 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <motion.img
-              whileHover={{ scale: 1.06 }}
-              src="/assets/logo/ekvin-logo-light.png"
-              alt="Ekvin"
-              className="ekvin-logo-animated h-14 sm:h-16 w-auto object-contain"
-            />
-            <span className="hidden sm:inline font-mono text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
-              ● MONGODB ATLAS CONNECTED
-            </span>
+            <Link to="/" className="inline-flex items-center shrink-0">
+              <motion.img
+                whileHover={{ scale: 1.05 }}
+                src="/assets/logo/ekvin-logo.png"
+                alt="Ekvin Construction"
+                className="h-12 sm:h-14 w-auto object-contain"
+              />
+            </Link>
+            <div className="hidden md:flex items-center gap-2 pl-4 border-l border-slate-200">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                LIVE SYNC · MONGODB
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-slate-400/20 text-xs font-medium hover:border-sky-400"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-[#041c44] text-xs font-semibold transition"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> View Live Site
             </Link>
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium hover:bg-rose-500/25"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition"
             >
               <LogOut className="w-3.5 h-3.5" /> Logout
             </button>
@@ -459,26 +525,93 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-[min(1360px,94vw)] pt-10">
+      <main className="mx-auto w-[min(1360px,94vw)] pt-8">
+        {/* Executive Title Row */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
+          <div>
+            <div className="inline-flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.18em] uppercase text-sky-700 mb-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+              EKVIN COMMAND DESK
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#041c44]">
+              Projects, Fleet &amp; Inquiries Manager
+            </h1>
+          </div>
+
+          {/* Quick Live Search */}
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={`Search ${tab}...`}
+              className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400 shadow-sm focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition"
+            />
+          </div>
+        </div>
+
         {/* KPI Row */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
-          <div className="p-5 rounded-2xl bg-[#0b1120] border border-slate-400/15">
-            <div className="font-mono text-xs text-sky-400 mb-1">LIVE PROJECTS IN DB</div>
-            <div className="font-display text-4xl font-extrabold">{projects.length}</div>
+          <div className="relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-blue-600 to-sky-400" />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="font-mono text-[11px] font-bold tracking-wider uppercase text-sky-700 mb-1">
+                  LIVE PROJECTS
+                </div>
+                <div className="font-display text-4xl font-extrabold text-[#041c44]">{projects.length}</div>
+                <div className="text-xs text-slate-500 mt-1">
+                  {ongoingCount} Ongoing · {projects.length - ongoingCount} Completed
+                </div>
+              </div>
+              <div className="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5" />
+              </div>
+            </div>
           </div>
-          <div className="p-5 rounded-2xl bg-[#0b1120] border border-slate-400/15">
-            <div className="font-mono text-xs text-amber-400 mb-1">HEAVY MACHINERY FLEET</div>
-            <div className="font-display text-4xl font-extrabold">{machinery.length}</div>
+
+          <div className="relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 to-yellow-400" />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="font-mono text-[11px] font-bold tracking-wider uppercase text-amber-700 mb-1">
+                  RENT &amp; BUY FLEET
+                </div>
+                <div className="font-display text-4xl font-extrabold text-[#041c44]">{machinery.length}</div>
+                <div className="text-xs text-slate-500 mt-1">WhatsApp quote enabled</div>
+              </div>
+              <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                <Truck className="w-5 h-5" />
+              </div>
+            </div>
           </div>
-          <div className="p-5 rounded-2xl bg-[#0b1120] border border-slate-400/15">
-            <div className="font-mono text-xs text-emerald-400 mb-1">CLIENT INQUIRIES &amp; QUOTES</div>
-            <div className="font-display text-4xl font-extrabold">{inquiries.length}</div>
+
+          <div className="relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm">
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-400" />
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="font-mono text-[11px] font-bold tracking-wider uppercase text-emerald-700 mb-1">
+                  CLIENT INQUIRIES
+                </div>
+                <div className="font-display text-4xl font-extrabold text-[#041c44]">{inquiries.length}</div>
+                <div className="text-xs text-slate-500 mt-1">
+                  <span className={newInquiryCount > 0 ? 'text-emerald-700 font-semibold' : ''}>
+                    {newInquiryCount} New
+                  </span>{' '}
+                  awaiting response
+                </div>
+              </div>
+              <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <Inbox className="w-5 h-5" />
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Navigation Tabs + Add Button */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-          <div className="inline-flex p-1.5 rounded-2xl bg-[#0b1120] border border-slate-400/15 gap-1">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-7">
+          <div className="inline-flex p-1.5 rounded-2xl bg-white border border-slate-200 shadow-sm gap-1">
             {[
               { id: 'projects', label: 'Projects', icon: <Building2 className="w-4 h-4" /> },
               { id: 'machinery', label: 'Machinery (Rent & Buy)', icon: <Truck className="w-4 h-4" /> },
@@ -486,11 +619,14 @@ export default function AdminPage() {
             ].map((t) => (
               <button
                 key={t.id}
-                onClick={() => setTab(t.id)}
+                onClick={() => {
+                  setTab(t.id);
+                  setSearch('');
+                }}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition ${
                   tab === t.id
-                    ? 'bg-gradient-to-r from-blue-600 to-sky-400 text-white shadow-lg'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-gradient-to-r from-[#041c44] via-blue-700 to-sky-600 text-white shadow-md shadow-sky-900/15'
+                    : 'text-slate-600 hover:text-[#041c44] hover:bg-slate-50'
                 }`}
               >
                 {t.icon} {t.label}
@@ -505,7 +641,7 @@ export default function AdminPage() {
                 setProjForm(EMPTY_PROJECT);
                 setProjModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] hover:brightness-105 text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 transition"
             >
               <Plus className="w-4 h-4" /> Add New Project
             </button>
@@ -518,7 +654,7 @@ export default function AdminPage() {
                 setMachForm(EMPTY_MACHINE);
                 setMachModalOpen(true);
               }}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-sm"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] hover:brightness-105 text-slate-950 font-bold text-sm shadow-md shadow-amber-500/20 transition"
             >
               <Plus className="w-4 h-4" /> Add New Machinery
             </button>
@@ -528,17 +664,39 @@ export default function AdminPage() {
         {/* TAB 1: PROJECTS LIST */}
         {tab === 'projects' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {projects.map((p) => (
-              <div key={p._id} className="rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-400/15 flex flex-col">
-                <img src={p.image} alt={p.title} className="w-full h-44 object-cover" />
+            {filteredProjects.map((p) => (
+              <div
+                key={p._id}
+                className="group rounded-2xl overflow-hidden bg-white border border-slate-200/90 hover:border-sky-300 shadow-sm hover:shadow-lg transition-all flex flex-col"
+              >
+                <div className="relative h-44 overflow-hidden bg-slate-100">
+                  <img
+                    src={p.image}
+                    alt={p.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#041c44]/85 backdrop-blur text-white font-mono text-[10px] font-bold uppercase tracking-wider">
+                    {p.category}
+                  </span>
+                  <span
+                    className={`absolute top-3 right-3 px-2.5 py-1 rounded-full font-mono text-[10px] font-bold backdrop-blur ${
+                      p.status === 'Ongoing'
+                        ? 'bg-amber-400 text-slate-950'
+                        : 'bg-emerald-600/90 text-white'
+                    }`}
+                  >
+                    {p.status} · {p.year}
+                  </span>
+                </div>
                 <div className="p-5 flex-1 flex flex-col">
-                  <div className="flex justify-between items-center text-[11px] font-mono text-sky-400 mb-1">
-                    <span>{p.category} · {p.status}</span>
-                    <span className="text-amber-400">{p.year}</span>
-                  </div>
-                  <h3 className="font-bold text-lg mb-1">{p.title}</h3>
-                  <p className="text-xs text-slate-400 mb-4">{p.location} · {p.area}</p>
-                  <div className="mt-auto flex gap-2">
+                  <h3 className="font-bold text-lg text-[#041c44] mb-1 leading-snug">{p.title}</h3>
+                  <p className="inline-flex items-center gap-1.5 text-xs text-slate-500 mb-4">
+                    <MapPin className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                    <span className="truncate">
+                      {p.location} {p.area ? `· ${p.area}` : ''}
+                    </span>
+                  </p>
+                  <div className="mt-auto pt-3 border-t border-slate-100 flex gap-2">
                     <button
                       onClick={() => {
                         setEditingProjId(p._id);
@@ -559,13 +717,14 @@ export default function AdminPage() {
                         setGalleryUrlInput('');
                         setProjModalOpen(true);
                       }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 border border-slate-400/20 text-xs hover:border-sky-400"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-[#041c44] text-xs font-semibold transition"
                     >
                       <Pencil className="w-3.5 h-3.5" /> Edit
                     </button>
                     <button
                       onClick={() => removeProject(p._id)}
-                      className="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs hover:bg-rose-500/25"
+                      className="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs transition"
+                      title="Delete project"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -579,90 +738,121 @@ export default function AdminPage() {
         {/* TAB 2: MACHINERY LIST */}
         {tab === 'machinery' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {machinery.map((m) => (
-              <div key={m._id} className="rounded-2xl overflow-hidden bg-[#0b1120] border border-slate-400/15 flex flex-col">
-                <img src={m.image} alt={m.name} className="w-full h-44 object-cover" />
-                <div className="p-5 flex-1 flex flex-col">
-                  <div className="font-mono text-[11px] text-amber-400 mb-1">{m.brand} · {m.availability}</div>
-                  <h3 className="font-bold text-lg mb-2">{m.name}</h3>
-                  <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-[#050810] p-3 rounded-xl border border-slate-400/10 mb-4">
-                    <div>
-                      <span className="text-slate-500 block">Operator</span>
-                      <strong
-                        className={
-                          normalizeOperatorStatus(m.details?.operatorIncluded) === 'Operator Not Included'
-                            ? 'text-rose-400'
-                            : 'text-emerald-400'
-                        }
-                      >
-                        {normalizeOperatorStatus(m.details?.operatorIncluded)}
-                      </strong>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Condition</span>
-                      <strong className="text-amber-400 truncate block">{m.condition || 'Fleet Ready'}</strong>
-                    </div>
+            {filteredMachinery.map((m) => {
+              const opStatus = normalizeOperatorStatus(m.details?.operatorIncluded);
+              return (
+                <div
+                  key={m._id}
+                  className="group rounded-2xl overflow-hidden bg-white border border-slate-200/90 hover:border-amber-300 shadow-sm hover:shadow-lg transition-all flex flex-col"
+                >
+                  <div className="relative h-44 overflow-hidden bg-slate-100">
+                    <img
+                      src={m.image}
+                      alt={m.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 px-2.5 py-1 rounded-md bg-amber-400 text-slate-950 font-mono text-[10px] font-bold uppercase tracking-wider">
+                      {m.category}
+                    </span>
+                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-emerald-600/90 text-white font-mono text-[10px] font-bold backdrop-blur">
+                      {m.availability || 'Available'}
+                    </span>
                   </div>
-                  <div className="mt-auto flex gap-2">
-                    <button
-                      onClick={() => {
-                        setEditingMachId(m._id);
-                        setMachForm({
-                          name: m.name,
-                          brand: m.brand,
-                          category: m.category,
-                          availability: m.availability,
-                          condition: m.condition,
-                          operatorIncluded: normalizeOperatorStatus(m.details?.operatorIncluded),
-                          image: m.image,
-                          rentDailyLKR: m.rentDailyLKR || 0,
-                          rentMonthlyLKR: m.rentMonthlyLKR || 0,
-                          buyPriceLKR: m.buyPriceLKR || 0,
-                          weight: m.details?.weight || '',
-                          power: m.details?.power || '',
-                          capacity: m.details?.capacity || ''
-                        });
-                        setMachModalOpen(true);
-                      }}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg bg-white/5 border border-slate-400/20 text-xs hover:border-sky-400"
-                    >
-                      <Pencil className="w-3.5 h-3.5" /> Edit
-                    </button>
-                    <button
-                      onClick={() => removeMachine(m._id)}
-                      className="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs hover:bg-rose-500/25"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                  <div className="p-5 flex-1 flex flex-col">
+                    <div className="font-mono text-[11px] font-semibold text-slate-500 mb-0.5">{m.brand}</div>
+                    <h3 className="font-bold text-lg text-[#041c44] mb-3 leading-snug">{m.name}</h3>
+                    <div className="grid grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200/80 mb-4">
+                      <div>
+                        <span className="font-mono text-[10px] uppercase text-slate-400 block mb-0.5">Operator</span>
+                        <strong
+                          className={
+                            opStatus === 'Operator Not Included'
+                              ? 'text-rose-600'
+                              : opStatus === 'Operator Included'
+                                ? 'text-emerald-700'
+                                : 'text-sky-700'
+                          }
+                        >
+                          {opStatus}
+                        </strong>
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] uppercase text-slate-400 block mb-0.5">Condition</span>
+                        <strong className="text-amber-700 truncate block">{m.condition || 'Fleet Ready'}</strong>
+                      </div>
+                    </div>
+                    <div className="mt-auto pt-3 border-t border-slate-100 flex gap-2">
+                      <button
+                        onClick={() => {
+                          setEditingMachId(m._id);
+                          setMachForm({
+                            name: m.name,
+                            brand: m.brand,
+                            category: m.category,
+                            availability: m.availability,
+                            condition: m.condition,
+                            operatorIncluded: opStatus,
+                            image: m.image,
+                            rentDailyLKR: m.rentDailyLKR || 0,
+                            rentMonthlyLKR: m.rentMonthlyLKR || 0,
+                            buyPriceLKR: m.buyPriceLKR || 0,
+                            weight: m.details?.weight || '',
+                            power: m.details?.power || '',
+                            capacity: m.details?.capacity || ''
+                          });
+                          setMachModalOpen(true);
+                        }}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-xl bg-slate-100 hover:bg-sky-50 border border-slate-200 hover:border-sky-300 text-slate-700 hover:text-[#041c44] text-xs font-semibold transition"
+                      >
+                        <Pencil className="w-3.5 h-3.5" /> Edit
+                      </button>
+                      <button
+                        onClick={() => removeMachine(m._id)}
+                        className="inline-flex items-center justify-center px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs transition"
+                        title="Delete machinery"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
         {/* TAB 3: CLIENT INQUIRIES */}
         {tab === 'inquiries' && (
           <div className="space-y-4">
-            {inquiries.length === 0 ? (
-              <div className="p-14 text-center rounded-2xl bg-[#0b1120] border border-slate-400/15 text-slate-400">
+            {filteredInquiries.length === 0 ? (
+              <div className="p-14 text-center rounded-2xl bg-white border border-slate-200 text-slate-500 shadow-sm">
                 No client inquiries yet. Inquiries submitted from the website will appear here in real time.
               </div>
             ) : (
-              inquiries.map((inq) => (
-                <div key={inq._id} className="p-5 rounded-2xl bg-[#0b1120] border border-slate-400/15 flex flex-col md:flex-row justify-between gap-4">
-                  <div className="space-y-1.5">
+              filteredInquiries.map((inq) => (
+                <div
+                  key={inq._id}
+                  className="p-5 rounded-2xl bg-white border border-slate-200/90 shadow-sm flex flex-col md:flex-row justify-between gap-4"
+                >
+                  <div className="space-y-2 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300">{inq.type}</span>
-                      <span className="font-mono text-[11px] text-slate-500">
+                      <span className="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700">
+                        {inq.type}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-400">
                         {new Date(inq.createdAt).toLocaleString()}
                       </span>
                     </div>
-                    <h4 className="font-bold text-lg">{inq.name}</h4>
-                    <div className="text-xs text-slate-400">
-                      📞 {inq.phone} · ✉️ {inq.email}
+                    <h4 className="font-bold text-lg text-[#041c44]">{inq.name}</h4>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
+                      <a href={`tel:${inq.phone}`} className="inline-flex items-center gap-1 hover:text-sky-600">
+                        <Phone className="w-3.5 h-3.5 text-amber-600" /> {inq.phone}
+                      </a>
+                      <a href={`mailto:${inq.email}`} className="inline-flex items-center gap-1 hover:text-sky-600">
+                        <Mail className="w-3.5 h-3.5 text-sky-600" /> {inq.email}
+                      </a>
                     </div>
-                    <pre className="whitespace-pre-wrap font-sans text-sm text-slate-200 bg-[#050810] p-3.5 rounded-xl border border-slate-400/10 mt-2">
+                    <pre className="whitespace-pre-wrap font-sans text-sm text-slate-700 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 mt-2">
                       {inq.message}
                     </pre>
                   </div>
@@ -674,7 +864,7 @@ export default function AdminPage() {
                         showToast('Status updated');
                         loadAll();
                       }}
-                      className="px-3 py-2 rounded-lg bg-[#050810] border border-sky-400/40 text-xs text-white"
+                      className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 focus:border-sky-500 text-xs font-semibold text-[#041c44] outline-none"
                     >
                       <option value="New">New</option>
                       <option value="In Progress">In Progress</option>
@@ -687,7 +877,7 @@ export default function AdminPage() {
                         await api.deleteInquiry(inq._id);
                         loadAll();
                       }}
-                      className="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 text-xs hover:bg-rose-500/25"
+                      className="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-semibold transition"
                     >
                       Delete
                     </button>
@@ -700,45 +890,119 @@ export default function AdminPage() {
       </main>
 
       {/* ====================================================================
-          ADD / EDIT PROJECT MODAL
+          ADD / EDIT PROJECT MODAL (LIGHT ARCHITECTURAL THEME)
           ==================================================================== */}
       {projModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0b1120] border border-sky-400/40 p-6">
-            <div className="flex justify-between items-center mb-5">
-              <h3 className="text-xl font-bold">{editingProjId ? 'Edit Project' : 'Add New Project'}</h3>
-              <button onClick={() => setProjModalOpen(false)} className="p-2 rounded-lg bg-white/5"><X className="w-5 h-5" /></button>
+        <div
+          onClick={() => setProjModalOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl"
+          >
+            <div className="flex justify-between items-center pb-4 mb-5 border-b border-slate-200">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-600">
+                  PORTFOLIO MANAGER
+                </div>
+                <h3 className="text-xl font-extrabold text-[#041c44]">
+                  {editingProjId ? 'Edit Project' : 'Add New Project'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setProjModalOpen(false)}
+                className="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
             <form onSubmit={saveProject} className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <input required placeholder="Project Title" value={projForm.title} onChange={(e) => setProjForm({ ...projForm, title: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <select value={projForm.category} onChange={(e) => setProjForm({ ...projForm, category: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20">
-                  {['Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'].map((c) => <option key={c}>{c}</option>)}
+                <input
+                  required
+                  placeholder="Project Title"
+                  value={projForm.title}
+                  onChange={(e) => setProjForm({ ...projForm, title: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <select
+                  value={projForm.category}
+                  onChange={(e) => setProjForm({ ...projForm, category: e.target.value })}
+                  className={INPUT_CLASS}
+                >
+                  {['Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'].map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
                 </select>
-                <select value={projForm.status} onChange={(e) => setProjForm({ ...projForm, status: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20">
-                  {['Completed', 'Ongoing', 'Upcoming'].map((s) => <option key={s}>{s}</option>)}
+                <select
+                  value={projForm.status}
+                  onChange={(e) => setProjForm({ ...projForm, status: e.target.value })}
+                  className={INPUT_CLASS}
+                >
+                  {['Completed', 'Ongoing', 'Upcoming'].map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
                 </select>
-                <input placeholder="Year (e.g. 2026)" value={projForm.year} onChange={(e) => setProjForm({ ...projForm, year: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input required placeholder="Location (e.g. Colombo 03)" value={projForm.location} onChange={(e) => setProjForm({ ...projForm, location: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Scope / Area (e.g. 4.6 km Road / 15,000 sq.ft)" value={projForm.area} onChange={(e) => setProjForm({ ...projForm, area: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Duration (e.g. 18 Months)" value={projForm.duration} onChange={(e) => setProjForm({ ...projForm, duration: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
+                <input
+                  placeholder="Year (e.g. 2026)"
+                  value={projForm.year}
+                  onChange={(e) => setProjForm({ ...projForm, year: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  required
+                  placeholder="Location (e.g. Colombo 03)"
+                  value={projForm.location}
+                  onChange={(e) => setProjForm({ ...projForm, location: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  placeholder="Scope / Area (e.g. 4.6 km Road / 15,000 sq.ft)"
+                  value={projForm.area}
+                  onChange={(e) => setProjForm({ ...projForm, area: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  placeholder="Duration (e.g. 18 Months)"
+                  value={projForm.duration}
+                  onChange={(e) => setProjForm({ ...projForm, duration: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  placeholder="Structural System"
+                  value={projForm.structuralSystem}
+                  onChange={(e) => setProjForm({ ...projForm, structuralSystem: e.target.value })}
+                  className={INPUT_CLASS}
+                />
               </div>
-              <input placeholder="Structural System" value={projForm.structuralSystem} onChange={(e) => setProjForm({ ...projForm, structuralSystem: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
+
               <div className="flex gap-2">
-                <input required placeholder="Main Cover Image URL or Upload →" value={projForm.image} onChange={(e) => setProjForm({ ...projForm, image: e.target.value })} className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold">
+                <input
+                  required
+                  placeholder="Main Cover Image URL or Upload →"
+                  value={projForm.image}
+                  onChange={(e) => setProjForm({ ...projForm, image: e.target.value })}
+                  className={`flex-1 ${INPUT_CLASS}`}
+                />
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold shrink-0 transition">
                   <Upload className="w-4 h-4" /> {uploading ? '...' : 'Cover'}
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e.target.files?.[0], (url) => setProjForm((f) => ({ ...f, image: url })))} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleImageUpload(e.target.files?.[0], (url) => setProjForm((f) => ({ ...f, image: url })))}
+                  />
                 </label>
               </div>
 
-              {/* Multi-Image Project Gallery (3-4+ Photos) */}
-              <div className="p-4 rounded-2xl bg-[#050810]/70 border border-slate-400/20 space-y-3">
+              {/* Multi-Image Project Gallery */}
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono text-[11px] uppercase text-sky-400 font-semibold">
+                  <span className="font-mono text-[11px] uppercase text-sky-700 font-bold">
                     Extra Gallery Photos ({(projForm.gallery || []).length})
                   </span>
-                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold hover:bg-amber-500/30 transition">
+                  <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold transition">
                     <Upload className="w-3.5 h-3.5" /> {uploading ? 'Uploading...' : '+ Upload Multiple Photos'}
                     <input
                       type="file"
@@ -755,7 +1019,7 @@ export default function AdminPage() {
                     placeholder="Or paste extra photo URL & click Add..."
                     value={galleryUrlInput}
                     onChange={(e) => setGalleryUrlInput(e.target.value)}
-                    className="flex-1 px-3 py-2 rounded-lg bg-[#0b1120] border border-slate-400/20 text-xs"
+                    className="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 outline-none focus:border-sky-500"
                   />
                   <button
                     type="button"
@@ -765,7 +1029,7 @@ export default function AdminPage() {
                       setProjForm((f) => ({ ...f, gallery: [...(f.gallery || []), trimmed] }));
                       setGalleryUrlInput('');
                     }}
-                    className="px-3.5 py-2 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-semibold"
+                    className="px-3.5 py-2 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition"
                   >
                     + Add URL
                   </button>
@@ -774,7 +1038,7 @@ export default function AdminPage() {
                 {(projForm.gallery || []).length > 0 && (
                   <div className="grid grid-cols-4 gap-2 pt-1">
                     {projForm.gallery.map((imgUrl, idx) => (
-                      <div key={idx} className="relative group aspect-[4/3] rounded-lg overflow-hidden border border-slate-400/25">
+                      <div key={idx} className="relative group aspect-[4/3] rounded-lg overflow-hidden border border-slate-200">
                         <img src={imgUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
                         <button
                           type="button"
@@ -794,8 +1058,19 @@ export default function AdminPage() {
                   </div>
                 )}
               </div>
-              <textarea required rows={3} placeholder="Project Summary..." value={projForm.summary} onChange={(e) => setProjForm({ ...projForm, summary: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-              <button type="submit" className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold">
+
+              <textarea
+                required
+                rows={3}
+                placeholder="Project Summary..."
+                value={projForm.summary}
+                onChange={(e) => setProjForm({ ...projForm, summary: e.target.value })}
+                className={INPUT_CLASS}
+              />
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#041c44] via-blue-700 to-sky-600 hover:brightness-110 text-white font-bold shadow-md transition"
+              >
                 {editingProjId ? 'Save Changes to MongoDB' : 'Publish Project to MongoDB'}
               </button>
             </form>
@@ -804,27 +1079,72 @@ export default function AdminPage() {
       )}
 
       {/* ====================================================================
-          ADD / EDIT MACHINERY MODAL
+          ADD / EDIT MACHINERY MODAL (LIGHT ARCHITECTURAL THEME)
           ==================================================================== */}
       {machModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#0b1120] border border-amber-400/40 p-6">
-            <div className="flex justify-between items-center mb-5">
-              <h3 className="text-xl font-bold">{editingMachId ? 'Edit Machinery Unit' : 'Add New Machinery Unit'}</h3>
-              <button onClick={() => setMachModalOpen(false)} className="p-2 rounded-lg bg-white/5"><X className="w-5 h-5" /></button>
+        <div
+          onClick={() => setMachModalOpen(false)}
+          className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar rounded-3xl bg-white border border-slate-200 p-6 shadow-2xl"
+          >
+            <div className="flex justify-between items-center pb-4 mb-5 border-b border-slate-200">
+              <div>
+                <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-600">
+                  RENT &amp; BUY FLEET MANAGER
+                </div>
+                <h3 className="text-xl font-extrabold text-[#041c44]">
+                  {editingMachId ? 'Edit Machinery Unit' : 'Add New Machinery Unit'}
+                </h3>
+              </div>
+              <button
+                onClick={() => setMachModalOpen(false)}
+                className="p-2 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 transition"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
             <form onSubmit={saveMachine} className="space-y-4 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <input required placeholder="Machine Name (e.g. CAT 320 GC)" value={machForm.name} onChange={(e) => setMachForm({ ...machForm, name: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input required placeholder="Brand & Year (e.g. Caterpillar · 2025)" value={machForm.brand} onChange={(e) => setMachForm({ ...machForm, brand: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Category (e.g. Earthmoving)" value={machForm.category} onChange={(e) => setMachForm({ ...machForm, category: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Availability (e.g. Available Today)" value={machForm.availability} onChange={(e) => setMachForm({ ...machForm, availability: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Condition (e.g. Brand New)" value={machForm.condition} onChange={(e) => setMachForm({ ...machForm, condition: e.target.value })} className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
+                <input
+                  required
+                  placeholder="Machine Name (e.g. CAT 320 GC)"
+                  value={machForm.name}
+                  onChange={(e) => setMachForm({ ...machForm, name: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  required
+                  placeholder="Brand & Year (e.g. Caterpillar · 2025)"
+                  value={machForm.brand}
+                  onChange={(e) => setMachForm({ ...machForm, brand: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  placeholder="Category (e.g. Earthmoving)"
+                  value={machForm.category}
+                  onChange={(e) => setMachForm({ ...machForm, category: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  placeholder="Availability (e.g. Available Today)"
+                  value={machForm.availability}
+                  onChange={(e) => setMachForm({ ...machForm, availability: e.target.value })}
+                  className={INPUT_CLASS}
+                />
+                <input
+                  placeholder="Condition (e.g. Brand New / Fleet Ready)"
+                  value={machForm.condition}
+                  onChange={(e) => setMachForm({ ...machForm, condition: e.target.value })}
+                  className={`sm:col-span-2 ${INPUT_CLASS}`}
+                />
               </div>
 
               {/* Operator Included / Not Included Selector */}
-              <div className="p-3.5 rounded-xl bg-[#050810] border border-slate-400/20">
-                <label className="block font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <label className="block font-mono text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-2.5">
                   Operator Status
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -833,12 +1153,12 @@ export default function AdminPage() {
                       key={opt}
                       type="button"
                       onClick={() => setMachForm({ ...machForm, operatorIncluded: opt })}
-                      className={`py-2 px-3 rounded-lg text-xs font-bold border transition ${
+                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition ${
                         machForm.operatorIncluded === opt
                           ? opt === 'Operator Not Included'
-                            ? 'bg-rose-500/20 border-rose-400 text-rose-300'
-                            : 'bg-amber-500 border-amber-400 text-slate-950'
-                          : 'bg-white/[0.03] border-slate-400/20 text-slate-300 hover:border-amber-400/50'
+                            ? 'bg-rose-50 border-rose-400 text-rose-700 shadow-sm'
+                            : 'bg-gradient-to-r from-[#041c44] to-sky-600 border-sky-600 text-white shadow-sm'
+                          : 'bg-white border-slate-200 text-slate-600 hover:border-sky-400'
                       }`}
                     >
                       {opt}
@@ -846,14 +1166,30 @@ export default function AdminPage() {
                   ))}
                 </div>
               </div>
+
               <div className="flex gap-2">
-                <input required placeholder="Image URL or Upload →" value={machForm.image} onChange={(e) => setMachForm({ ...machForm, image: e.target.value })} className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold">
+                <input
+                  required
+                  placeholder="Image URL or Upload →"
+                  value={machForm.image}
+                  onChange={(e) => setMachForm({ ...machForm, image: e.target.value })}
+                  className={`flex-1 ${INPUT_CLASS}`}
+                />
+                <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-xs font-bold shrink-0 transition">
                   <Upload className="w-4 h-4" /> {uploading ? '...' : 'Upload'}
-                  <input type="file" accept="image/*" className="hidden" onChange={(e) => handleImageUpload(e.target.files?.[0], (url) => setMachForm((f) => ({ ...f, image: url })))} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleImageUpload(e.target.files?.[0], (url) => setMachForm((f) => ({ ...f, image: url })))}
+                  />
                 </label>
               </div>
-              <button type="submit" className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold">
+
+              <button
+                type="submit"
+                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#d99b18] via-[#eab308] to-[#f59e0b] hover:brightness-105 text-slate-950 font-bold shadow-md transition"
+              >
                 {editingMachId ? 'Save Changes to MongoDB' : 'Publish Machinery to MongoDB'}
               </button>
             </form>
