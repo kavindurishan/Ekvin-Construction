@@ -54,6 +54,17 @@ const storage = multer.diskStorage({
   }
 });
 const upload = multer({ storage, limits: { fileSize: 8 * 1024 * 1024 } });
+const uploadPdf = multer({
+  storage,
+  limits: { fileSize: 20 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const isPdf =
+      file.mimetype === 'application/pdf' ||
+      path.extname(file.originalname || '').toLowerCase() === '.pdf';
+    if (isPdf) cb(null, true);
+    else cb(new Error('Only PDF files are allowed'));
+  }
+});
 
 // Auth Middleware
 function requireAdmin(req, res, next) {
@@ -137,6 +148,8 @@ app.put('/api/settings', requireAdmin, async (req, res) => {
       'cidaBadge',
       'cidaReg',
       'transportNote',
+      'companyProfileUrl',
+      'companyProfileName',
       'facebookUrl',
       'linkedinUrl',
       'instagramUrl'
@@ -168,6 +181,14 @@ app.put('/api/settings', requireAdmin, async (req, res) => {
 app.post('/api/upload', requireAdmin, upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No image uploaded' });
   res.json({ url: `/uploads/${req.file.filename}` });
+});
+
+app.post('/api/upload-pdf', requireAdmin, uploadPdf.single('file'), (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'No PDF uploaded' });
+  res.json({
+    url: `/uploads/${req.file.filename}`,
+    fileName: req.file.originalname || 'Ekvin-Company-Profile.pdf'
+  });
 });
 
 // ============================================================================
