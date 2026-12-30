@@ -482,35 +482,35 @@ export default function HomePage() {
           HERO SECTION — CONCEPT 4 (BLUEPRINT-TO-REALITY MORPH + LIQUID BLUE METALLIC SWEEP)
           ==================================================================== */}
       <section id="top" className="relative min-h-screen flex flex-col justify-center items-center pt-28 pb-20 overflow-hidden text-white">
-        {/* Base Layer: Hyper-Real Architectural Twilight Backdrop (Slow Ken Burns Motion) */}
+        {/* Base Layer: Real Construction Site Golden-Hour Backdrop (Slow Ken Burns Motion) */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <img
-            src="/assets/images/hero.jpg"
-            alt="Ekvin Construction Colombo Skyscraper"
-            className="hero-ken-burns w-full h-full object-cover brightness-[0.52] contrast-[1.1]"
+            src="/assets/images/hero-site.jpg"
+            alt="Ekvin Construction Mega Project Site"
+            className="hero-ken-burns w-full h-full object-cover object-center brightness-[0.58] contrast-[1.08] saturate-[1.06]"
           />
         </div>
 
-        {/* Left-Half CAD Blueprint Wireframe Morph Layer */}
+        {/* Left-Half CAD Blueprint Wireframe Morph Layer (Subtle Blend) */}
         <div className="hero-blueprint-mask absolute inset-0 z-[1] overflow-hidden pointer-events-none">
           <img
-            src="/assets/images/hero.jpg"
+            src="/assets/images/hero-site.jpg"
             alt=""
             aria-hidden="true"
-            className="hero-ken-burns w-full h-full object-cover opacity-85"
+            className="hero-ken-burns w-full h-full object-cover object-center opacity-55"
             style={{
-              filter: 'grayscale(100%) contrast(1.35) brightness(0.7) sepia(100%) hue-rotate(176deg) saturate(3.6)'
+              filter: 'grayscale(100%) contrast(1.25) brightness(0.72) sepia(100%) hue-rotate(176deg) saturate(3.2)'
             }}
           />
-          <div className="hero-blueprint-grid absolute inset-0" />
+          <div className="hero-blueprint-grid absolute inset-0 opacity-80" />
         </div>
 
-        {/* Luminous Electric-Blue Vertical Morph Atmosphere + Obsidian Vignette */}
+        {/* Deep Navy-Blue & Obsidian Cinematic Contrast Grading */}
         <div
           className="absolute inset-0 z-[2] pointer-events-none"
           style={{
             background:
-              'radial-gradient(ellipse 65% 55% at 50% 48%, rgba(14,165,233,0.16), transparent 72%), linear-gradient(90deg, rgba(2,18,42,0.72) 0%, rgba(5,12,28,0.45) 45%, rgba(5,8,16,0.58) 100%), linear-gradient(180deg, rgba(5,8,16,0.82) 0%, rgba(5,8,16,0.34) 48%, rgba(5,8,16,0.97) 100%)'
+              'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(4,16,38,0.62) 0%, rgba(4,14,32,0.28) 65%, transparent 100%), linear-gradient(90deg, rgba(4,18,44,0.72) 0%, rgba(5,12,28,0.42) 48%, rgba(5,10,20,0.52) 100%), linear-gradient(180deg, rgba(4,10,22,0.84) 0%, rgba(4,12,28,0.34) 46%, rgba(5,8,16,0.95) 100%)'
           }}
         />
         <HeroCanvas blueprintMode={false} />
