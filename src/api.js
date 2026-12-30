@@ -29,6 +29,7 @@ export const api = {
   // Public
   getProjects: () => request('/projects'),
   getMachinery: () => request('/machinery'),
+  getSettings: () => request('/settings'),
   createInquiry: (payload) => request('/inquiries', { method: 'POST', body: JSON.stringify(payload) }),
 
   // Auth (Password)
@@ -52,9 +53,10 @@ export const api = {
   updateMachinery: (id, payload) => request(`/machinery/${id}`, { method: 'PUT', body: JSON.stringify(payload) }),
   deleteMachinery: (id) => request(`/machinery/${id}`, { method: 'DELETE' }),
 
-  // Admin Inquiries
+  // Admin Inquiries & Site Details
   getInquiries: () => request('/inquiries'),
   updateInquiryStatus: (id, status) =>
     request(`/inquiries/${id}`, { method: 'PATCH', body: JSON.stringify({ status }) }),
-  deleteInquiry: (id) => request(`/inquiries/${id}`, { method: 'DELETE' })
+  deleteInquiry: (id) => request(`/inquiries/${id}`, { method: 'DELETE' }),
+  updateSettings: (payload) => request('/settings', { method: 'PUT', body: JSON.stringify(payload) })
 };
