@@ -30,6 +30,19 @@ import RadarMap from '../components/RadarMap';
 
 const WHATSAPP_NUMBER = '94778904422';
 const CATEGORIES = ['All', 'Commercial', 'Residential', 'Infrastructure', 'Industrial', 'Hospitality'];
+
+function WhatsAppIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg
+      viewBox="0 0 32 32"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M16.004 2.667C8.64 2.667 2.667 8.64 2.667 16.004c0 2.352.616 4.648 1.787 6.672L2.56 29.44l6.944-1.821a13.28 13.28 0 0 0 6.5 1.693h.005c7.363 0 13.337-5.974 13.337-13.337 0-3.563-1.387-6.912-3.907-9.432a13.248 13.248 0 0 0-9.435-3.876zm0 24.4h-.004a11.04 11.04 0 0 1-5.635-1.544l-.404-.24-4.12 1.08 1.1-4.017-.263-.419a11.035 11.035 0 0 1-1.695-5.923c0-6.103 4.965-11.068 11.072-11.068 2.956 0 5.735 1.152 7.824 3.244a10.996 10.996 0 0 1 3.243 7.828c-.003 6.103-4.968 11.06-11.122 11.06zm6.068-8.288c-.332-.167-1.968-.971-2.273-1.082-.305-.111-.527-.167-.748.167-.222.333-.859 1.082-1.053 1.304-.194.222-.388.25-.72.083-.333-.167-1.404-.517-2.675-1.651-.989-.882-1.657-1.971-1.851-2.304-.194-.333-.02-.513.146-.678.15-.149.333-.388.499-.582.167-.194.222-.333.333-.555.111-.222.055-.416-.028-.582-.083-.167-.748-1.803-1.025-2.469-.27-.649-.544-.561-.748-.571-.194-.01-.416-.012-.638-.012s-.582.083-.887.416c-.305.333-1.164 1.138-1.164 2.774s1.192 3.218 1.358 3.44c.167.222 2.345 3.581 5.682 5.022.794.343 1.413.547 1.896.701.797.253 1.522.218 2.095.132.639-.095 1.968-.805 2.245-1.582.277-.777.277-1.442.194-1.582-.083-.139-.305-.222-.637-.388z" />
+    </svg>
+  );
+}
 const NAV_ITEMS = [
   { id: 'top', label: 'Home' },
   { id: 'engineering', label: 'Engineering' },
@@ -927,9 +940,9 @@ export default function HomePage() {
             <button
               type="button"
               onClick={openFleetWhatsApp}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/25 font-mono text-xs font-semibold transition"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#25D366]/15 border border-[#25D366]/45 text-emerald-300 hover:bg-[#25D366]/25 font-mono text-xs font-semibold transition"
             >
-              <MessageCircle className="w-4 h-4 shrink-0" />
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366] shrink-0" />
               <span>Ask Fleet Prices on WhatsApp</span>
             </button>
           </div>
@@ -998,33 +1011,23 @@ export default function HomePage() {
                       <span className="truncate">Low-Bed Transport Arranged from Badalkumbura</span>
                     </div>
 
-                    <div className={`grid ${showRent && showBuy ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
-                      {showRent && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openMachineModal(m, 'rent');
-                          }}
-                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-semibold text-xs hover:brightness-110 transition"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>Rent Quote</span>
-                        </button>
-                      )}
-                      {showBuy && (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openMachineModal(m, 'buy');
-                          }}
-                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-bold text-xs hover:brightness-110 transition"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                          <span>Buy Quote</span>
-                        </button>
-                      )}
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                        Instant Quote
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openMachineModal(m, machineryMode === 'buy' ? 'buy' : 'rent');
+                        }}
+                        className="keep-light-text inline-flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs shadow-md shadow-[#25D366]/20 transition"
+                      >
+                        <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                        <span>
+                          {showRent && showBuy ? 'Rent / Buy' : showBuy ? 'Buy' : 'Rent'}
+                        </span>
+                      </button>
                     </div>
                   </div>
                 </motion.article>
@@ -1840,9 +1843,9 @@ export default function HomePage() {
                         buyPref
                       })
                     }
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 hover:brightness-110 text-white font-bold text-xs sm:text-sm tracking-wide uppercase shadow-lg shadow-emerald-950/50 transition"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm tracking-wide uppercase shadow-lg shadow-[#25D366]/25 transition"
                   >
-                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
                     <span>DISPATCH / QUOTE VIA WHATSAPP</span>
                   </button>
                 </div>
