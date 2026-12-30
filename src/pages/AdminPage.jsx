@@ -39,14 +39,23 @@ const EMPTY_MACHINE = {
   category: 'Earthmoving',
   availability: 'Available Today',
   condition: 'Certified Fleet Unit',
+  operatorIncluded: 'Operator Included',
   image: '/assets/images/machine-excavator.jpg',
-  rentDailyLKR: 75000,
-  rentMonthlyLKR: 1800000,
-  buyPriceLKR: 45000000,
-  weight: '20,000 kg',
-  power: '150 HP',
-  capacity: '1.2 m³'
+  rentDailyLKR: 0,
+  rentMonthlyLKR: 0,
+  buyPriceLKR: 0,
+  weight: '',
+  power: '',
+  capacity: ''
 };
+
+function normalizeOperatorStatus(raw) {
+  const val = String(raw || '').toLowerCase();
+  if (val.includes('not')) return 'Operator Not Included';
+  if (val.includes('included')) return 'Operator Included';
+  if (val.includes('optional')) return 'Operator Optional';
+  return 'Operator Included';
+}
 
 export default function AdminPage() {
   const [token, setToken] = useState(getAdminToken());
@@ -262,7 +271,7 @@ export default function AdminPage() {
         power: machForm.power,
         capacity: machForm.capacity,
         fuel: 'Diesel',
-        operatorIncluded: 'Optional (+LKR 8,500/day)'
+        operatorIncluded: machForm.operatorIncluded || 'Operator Included'
       }
     };
 
@@ -578,12 +587,20 @@ export default function AdminPage() {
                   <h3 className="font-bold text-lg mb-2">{m.name}</h3>
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono bg-[#050810] p-3 rounded-xl border border-slate-400/10 mb-4">
                     <div>
-                      <span className="text-slate-500 block">Rent/Day</span>
-                      <strong className="text-white">LKR {Number(m.rentDailyLKR).toLocaleString()}</strong>
+                      <span className="text-slate-500 block">Operator</span>
+                      <strong
+                        className={
+                          normalizeOperatorStatus(m.details?.operatorIncluded) === 'Operator Not Included'
+                            ? 'text-rose-400'
+                            : 'text-emerald-400'
+                        }
+                      >
+                        {normalizeOperatorStatus(m.details?.operatorIncluded)}
+                      </strong>
                     </div>
                     <div>
-                      <span className="text-slate-500 block">Buy Price</span>
-                      <strong className="text-amber-400">LKR {(m.buyPriceLKR / 1e6).toFixed(1)}M</strong>
+                      <span className="text-slate-500 block">Condition</span>
+                      <strong className="text-amber-400 truncate block">{m.condition || 'Fleet Ready'}</strong>
                     </div>
                   </div>
                   <div className="mt-auto flex gap-2">
@@ -596,10 +613,11 @@ export default function AdminPage() {
                           category: m.category,
                           availability: m.availability,
                           condition: m.condition,
+                          operatorIncluded: normalizeOperatorStatus(m.details?.operatorIncluded),
                           image: m.image,
-                          rentDailyLKR: m.rentDailyLKR,
-                          rentMonthlyLKR: m.rentMonthlyLKR,
-                          buyPriceLKR: m.buyPriceLKR,
+                          rentDailyLKR: m.rentDailyLKR || 0,
+                          rentMonthlyLKR: m.rentMonthlyLKR || 0,
+                          buyPriceLKR: m.buyPriceLKR || 0,
                           weight: m.details?.weight || '',
                           power: m.details?.power || '',
                           capacity: m.details?.capacity || ''
@@ -801,14 +819,33 @@ export default function AdminPage() {
                 <input required placeholder="Brand & Year (e.g. Caterpillar · 2025)" value={machForm.brand} onChange={(e) => setMachForm({ ...machForm, brand: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input placeholder="Category (e.g. Earthmoving)" value={machForm.category} onChange={(e) => setMachForm({ ...machForm, category: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input placeholder="Availability (e.g. Available Today)" value={machForm.availability} onChange={(e) => setMachForm({ ...machForm, availability: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input type="number" placeholder="Rent Daily (LKR)" value={machForm.rentDailyLKR} onChange={(e) => setMachForm({ ...machForm, rentDailyLKR: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input type="number" placeholder="Rent Monthly (LKR)" value={machForm.rentMonthlyLKR} onChange={(e) => setMachForm({ ...machForm, rentMonthlyLKR: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input type="number" placeholder="Outright Sale Price (LKR)" value={machForm.buyPriceLKR} onChange={(e) => setMachForm({ ...machForm, buyPriceLKR: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input placeholder="Condition (e.g. Brand New)" value={machForm.condition} onChange={(e) => setMachForm({ ...machForm, condition: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Operating Weight (e.g. 20.5 Ton)" value={machForm.weight} onChange={(e) => setMachForm({ ...machForm, weight: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Engine Power (e.g. 146 HP)" value={machForm.power} onChange={(e) => setMachForm({ ...machForm, power: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
               </div>
-              <input placeholder="Bucket / Lift Capacity (e.g. 1.2 m³ Bucket)" value={machForm.capacity} onChange={(e) => setMachForm({ ...machForm, capacity: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
+
+              {/* Operator Included / Not Included Selector */}
+              <div className="p-3.5 rounded-xl bg-[#050810] border border-slate-400/20">
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-slate-400 mb-2">
+                  Operator Status
+                </label>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {['Operator Included', 'Operator Not Included', 'Operator Optional'].map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setMachForm({ ...machForm, operatorIncluded: opt })}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold border transition ${
+                        machForm.operatorIncluded === opt
+                          ? opt === 'Operator Not Included'
+                            ? 'bg-rose-500/20 border-rose-400 text-rose-300'
+                            : 'bg-amber-500 border-amber-400 text-slate-950'
+                          : 'bg-white/[0.03] border-slate-400/20 text-slate-300 hover:border-amber-400/50'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="flex gap-2">
                 <input required placeholder="Image URL or Upload →" value={machForm.image} onChange={(e) => setMachForm({ ...machForm, image: e.target.value })} className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <label className="cursor-pointer inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-semibold">
