@@ -20,7 +20,9 @@ import {
   Mail,
   MapPin,
   CheckCircle2,
-  Sparkles
+  Sparkles,
+  Settings,
+  Save
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api';
 
@@ -63,6 +65,21 @@ function normalizeOperatorStatus(raw) {
   return 'Operator Included';
 }
 
+const DEFAULT_SITE_DETAILS = {
+  whatsappNumber: '94778904422',
+  whatsappDisplay: '+94 77 890 4422',
+  hotline: '+94 11 245 8890',
+  email: 'ekvinconstruction@gmail.com',
+  address: 'No. 280, Monaragala Road, Badalkumbura',
+  hqShort: 'Badalkumbura, Sri Lanka · Est. 2015',
+  cidaBadge: 'CIDA CS2 · ISO 9001:2015 · SRI LANKA',
+  cidaReg: 'CIDA Reg No: CS2-8840 · ISO 9001:2015',
+  transportNote: 'Low-Bed Transport Arranged from Badalkumbura',
+  facebookUrl: '',
+  linkedinUrl: '',
+  instagramUrl: ''
+};
+
 const INPUT_CLASS =
   'w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition';
 
@@ -73,11 +90,13 @@ export default function AdminPage() {
   const [authError, setAuthError] = useState('');
   const [authChecking, setAuthChecking] = useState(false);
 
-  const [tab, setTab] = useState('projects'); // 'projects' | 'machinery' | 'inquiries'
+  const [tab, setTab] = useState('projects'); // 'projects' | 'machinery' | 'inquiries' | 'settings'
   const [search, setSearch] = useState('');
   const [projects, setProjects] = useState([]);
   const [machinery, setMachinery] = useState([]);
   const [inquiries, setInquiries] = useState([]);
+  const [siteForm, setSiteForm] = useState(DEFAULT_SITE_DETAILS);
+  const [savingSettings, setSavingSettings] = useState(false);
   const [toast, setToast] = useState('');
 
   // Project Modal State
@@ -107,10 +126,18 @@ export default function AdminPage() {
 
   const loadAll = useCallback(async () => {
     try {
-      const [p, m, inq] = await Promise.all([api.getProjects(), api.getMachinery(), api.getInquiries()]);
+      const [p, m, inq, settings] = await Promise.all([
+        api.getProjects(),
+        api.getMachinery(),
+        api.getInquiries(),
+        api.getSettings().catch(() => null)
+      ]);
       setProjects(p);
       setMachinery(m);
       setInquiries(inq);
+      if (settings) {
+        setSiteForm((prev) => ({ ...prev, ...settings }));
+      }
     } catch (err) {
       if (err.message.toLowerCase().includes('unauthorized')) {
         setAdminToken('');
@@ -131,7 +158,7 @@ export default function AdminPage() {
       es.onmessage = (e) => {
         try {
           const msg = JSON.parse(e.data);
-          if (msg.type === 'projects' || msg.type === 'machinery' || msg.type === 'inquiries') {
+          if (msg.type === 'projects' || msg.type === 'machinery' || msg.type === 'inquiries' || msg.type === 'settings') {
             loadAll();
           }
         } catch {}
@@ -275,6 +302,21 @@ export default function AdminPage() {
     showToast('Machinery deleted & synced live');
     notifyPublicTabs();
     loadAll();
+  }
+
+  async function saveSiteDetails(e) {
+    e.preventDefault();
+    setSavingSettings(true);
+    try {
+      const updated = await api.updateSettings(siteForm);
+      setSiteForm((prev) => ({ ...prev, ...updated }));
+      showToast('Site details updated & synced live!');
+      notifyPublicTabs();
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      setSavingSettings(false);
+    }
   }
 
   const q = search.trim().toLowerCase();
@@ -559,7 +601,8 @@ export default function AdminPage() {
             {[
               { id: 'projects', label: 'Projects', icon: <Building2 className="w-4 h-4" /> },
               { id: 'machinery', label: 'Machinery (Rent & Buy)', icon: <Truck className="w-4 h-4" /> },
-              { id: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: <Inbox className="w-4 h-4" /> }
+              { id: 'inquiries', label: `Inquiries (${inquiries.length})`, icon: <Inbox className="w-4 h-4" /> },
+              { id: 'settings', label: 'Site Details', icon: <Settings className="w-4 h-4" /> }
             ].map((t) => (
               <button
                 key={t.id}
@@ -830,6 +873,197 @@ export default function AdminPage() {
               ))
             )}
           </div>
+        )}
+
+        {/* TAB 4: SITE DETAILS EDITOR */}
+        {tab === 'settings' && (
+          <form onSubmit={saveSiteDetails} className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Contact & WhatsApp Card */}
+              <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-4">
+                <div className="pb-3 border-b border-slate-100">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-700">
+                    CONTACT &amp; WHATSAPP DESK
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#041c44]">Phone, Email &amp; Address</h3>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      WhatsApp Number (Digits Only)
+                    </label>
+                    <input
+                      required
+                      placeholder="94778904422"
+                      value={siteForm.whatsappNumber || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, whatsappNumber: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      WhatsApp Display Label
+                    </label>
+                    <input
+                      required
+                      placeholder="+94 77 890 4422"
+                      value={siteForm.whatsappDisplay || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, whatsappDisplay: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      General Hotline
+                    </label>
+                    <input
+                      required
+                      placeholder="+94 11 245 8890"
+                      value={siteForm.hotline || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, hotline: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      Official Email Address
+                    </label>
+                    <input
+                      required
+                      type="email"
+                      placeholder="ekvinconstruction@gmail.com"
+                      value={siteForm.email || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, email: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Head Office &amp; Yard Address
+                  </label>
+                  <input
+                    required
+                    placeholder="No. 280, Monaragala Road, Badalkumbura"
+                    value={siteForm.address || ''}
+                    onChange={(e) => setSiteForm({ ...siteForm, address: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+              </div>
+
+              {/* Brand Credentials & Social Links Card */}
+              <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-4">
+                <div className="pb-3 border-b border-slate-100">
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-600">
+                    CREDENTIALS &amp; FLEET NOTE
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#041c44]">Badges, Transport &amp; Socials</h3>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Hero Top Badge
+                  </label>
+                  <input
+                    placeholder="CIDA CS2 · ISO 9001:2015 · SRI LANKA"
+                    value={siteForm.cidaBadge || ''}
+                    onChange={(e) => setSiteForm({ ...siteForm, cidaBadge: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      Footer CIDA Reg Line
+                    </label>
+                    <input
+                      placeholder="CIDA Reg No: CS2-8840 · ISO 9001:2015"
+                      value={siteForm.cidaReg || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, cidaReg: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      HQ Established Line
+                    </label>
+                    <input
+                      placeholder="Badalkumbura, Sri Lanka · Est. 2015"
+                      value={siteForm.hqShort || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, hqShort: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Machinery Transport Note
+                  </label>
+                  <input
+                    placeholder="Low-Bed Transport Arranged from Badalkumbura"
+                    value={siteForm.transportNote || ''}
+                    onChange={(e) => setSiteForm({ ...siteForm, transportNote: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      Facebook URL
+                    </label>
+                    <input
+                      placeholder="https://facebook.com/..."
+                      value={siteForm.facebookUrl || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, facebookUrl: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      LinkedIn URL
+                    </label>
+                    <input
+                      placeholder="https://linkedin.com/..."
+                      value={siteForm.linkedinUrl || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, linkedinUrl: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                      Instagram URL
+                    </label>
+                    <input
+                      placeholder="https://instagram.com/..."
+                      value={siteForm.instagramUrl || ''}
+                      onChange={(e) => setSiteForm({ ...siteForm, instagramUrl: e.target.value })}
+                      className={INPUT_CLASS}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={savingSettings}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#041c44] via-blue-700 to-sky-600 hover:brightness-110 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-sky-900/15 transition"
+              >
+                <Save className="w-4 h-4" />
+                <span>{savingSettings ? 'Saving Details...' : 'Save Site Details Live'}</span>
+              </button>
+            </div>
+          </form>
         )}
       </main>
 
