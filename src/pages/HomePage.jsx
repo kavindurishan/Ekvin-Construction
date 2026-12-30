@@ -19,7 +19,8 @@ import {
   Fuel,
   Clock,
   CheckCircle2,
-  Gauge
+  Gauge,
+  FileDown
 } from 'lucide-react';
 import { api } from '../api';
 import HeroCanvas from '../components/HeroCanvas';
@@ -36,6 +37,8 @@ const DEFAULT_SITE = {
   cidaBadge: 'CIDA CS2 · ISO 9001:2015 · SRI LANKA',
   cidaReg: 'CIDA Reg No: CS2-8840 · ISO 9001:2015',
   transportNote: 'Low-Bed Transport Arranged from Badalkumbura',
+  companyProfileUrl: '',
+  companyProfileName: 'Ekvin-Construction-Company-Profile.pdf',
   facebookUrl: '',
   linkedinUrl: '',
   instagramUrl: ''
@@ -649,6 +652,21 @@ export default function HomePage() {
               <span>Explore Projects</span>
               <ArrowRight className="w-4 h-4 text-sky-400 group-hover:translate-x-1 transition-transform" />
             </motion.a>
+
+            {site.companyProfileUrl && (
+              <motion.a
+                href={site.companyProfileUrl}
+                download={site.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'}
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                className="group inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.14] border border-white/20 hover:border-amber-300/70 text-slate-100 font-semibold text-sm backdrop-blur-xl transition-all"
+              >
+                <FileDown className="w-4 h-4 text-amber-400 shrink-0" />
+                <span>Company Profile (PDF)</span>
+              </motion.a>
+            )}
           </motion.div>
         </div>
 
@@ -1234,6 +1252,26 @@ export default function HomePage() {
                     <span className="text-slate-400">{site.email}</span>
                   </div>
                 </div>
+                {site.companyProfileUrl && (
+                  <a
+                    href={site.companyProfileUrl}
+                    download={site.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 p-4 rounded-xl bg-sky-500/10 border border-sky-400/30 hover:border-sky-400 transition group"
+                  >
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <FileDown className="w-5 h-5 text-sky-400 shrink-0" />
+                      <div className="min-w-0">
+                        <strong className="block text-white">Official Company Profile (PDF)</strong>
+                        <span className="text-xs text-slate-400 block truncate">
+                          Download credentials, CIDA CS2 &amp; fleet overview
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-sky-400 shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </a>
+                )}
               </div>
             </div>
           </div>
