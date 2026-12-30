@@ -1021,16 +1021,25 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {machinery.map((m) => {
-              const showRent = machineryMode === 'all' || machineryMode === 'rent';
-              const showBuy = machineryMode === 'all' || machineryMode === 'buy';
+            {machinery
+              .filter((m) => {
+                const modes = Array.isArray(m.modes) && m.modes.length > 0 ? m.modes : ['rent', 'buy'];
+                if (machineryMode === 'rent') return modes.includes('rent');
+                if (machineryMode === 'buy') return modes.includes('buy');
+                return true;
+              })
+              .map((m) => {
+              const modes = Array.isArray(m.modes) && m.modes.length > 0 ? m.modes : ['rent', 'buy'];
+              const showRent = modes.includes('rent') && (machineryMode === 'all' || machineryMode === 'rent');
+              const showBuy = modes.includes('buy') && (machineryMode === 'all' || machineryMode === 'buy');
+              const defaultModalMode = showRent && !showBuy ? 'rent' : showBuy && !showRent ? 'buy' : machineryMode === 'buy' ? 'buy' : 'rent';
               const operatorText = getOperatorLabel(m);
 
               return (
                 <motion.article
                   key={m._id}
                   whileHover={{ y: -6 }}
-                  onClick={() => openMachineModal(m, machineryMode === 'buy' ? 'buy' : 'rent')}
+                  onClick={() => openMachineModal(m, defaultModalMode)}
                   className="theme-card group cursor-pointer flex flex-col rounded-2xl overflow-hidden bg-[#0d1526]/85 border border-slate-400/15 hover:border-amber-400/55 transition-all shadow-xl"
                 >
                   <div className="relative aspect-[16/10] bg-[#02050c] overflow-hidden">
