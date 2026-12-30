@@ -347,9 +347,21 @@ export default function AdminPage() {
 
   async function saveSiteDetails(e) {
     e.preventDefault();
+    if (
+      !isValidSLPhone(siteForm.whatsappNumber) ||
+      !isValidSLPhone(siteForm.whatsappDisplay) ||
+      !isValidSLPhone(siteForm.hotline)
+    ) {
+      showToast('Please enter valid Sri Lankan phone numbers (e.g. 077 890 4422 or +94 77 890 4422).');
+      return;
+    }
     setSavingSettings(true);
     try {
-      const updated = await api.updateSettings(siteForm);
+      const payload = {
+        ...siteForm,
+        whatsappNumber: normalizeSLToWhatsApp(siteForm.whatsappNumber)
+      };
+      const updated = await api.updateSettings(payload);
       setSiteForm((prev) => ({ ...prev, ...updated }));
       showToast('Site details updated & synced live!');
       notifyPublicTabs();
