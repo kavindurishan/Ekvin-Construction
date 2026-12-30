@@ -27,7 +27,7 @@ app.use('/uploads', express.static(UPLOADS_DIR));
 
 const PORT = process.env.PORT || 5000;
 const JWT_SECRET = process.env.JWT_SECRET || 'ekvin-dev-secret-2026';
-const ADMIN_PIN = String(process.env.ADMIN_PIN || '202600');
+const ADMIN_PASSWORD = String(process.env.ADMIN_PASSWORD || 'RMsvR@27');
 
 // Real-time Server-Sent Events (SSE) clients
 const sseClients = new Set();
@@ -101,12 +101,12 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.post('/api/auth/login', (req, res) => {
-  const { pin } = req.body || {};
-  if (String(pin || '').trim() === ADMIN_PIN) {
+  const { password } = req.body || {};
+  if (String(password || '') === ADMIN_PASSWORD) {
     const token = jwt.sign({ role: 'admin' }, JWT_SECRET, { expiresIn: '24h' });
     return res.json({ token });
   }
-  return res.status(401).json({ error: 'Invalid Security PIN' });
+  return res.status(401).json({ error: 'Invalid Admin Password' });
 });
 
 // ============================================================================
