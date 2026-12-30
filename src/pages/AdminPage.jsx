@@ -819,7 +819,7 @@ export default function AdminPage() {
                 <input required placeholder="Brand & Year (e.g. Caterpillar · 2025)" value={machForm.brand} onChange={(e) => setMachForm({ ...machForm, brand: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input placeholder="Category (e.g. Earthmoving)" value={machForm.category} onChange={(e) => setMachForm({ ...machForm, category: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
                 <input placeholder="Availability (e.g. Available Today)" value={machForm.availability} onChange={(e) => setMachForm({ ...machForm, availability: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
-                <input placeholder="Condition (e.g. Brand New)" value={machForm.condition} onChange={(e) => setMachForm({ ...machForm, condition: e.target.value })} className="px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
+                <input placeholder="Condition (e.g. Brand New)" value={machForm.condition} onChange={(e) => setMachForm({ ...machForm, condition: e.target.value })} className="sm:col-span-2 px-3.5 py-2.5 rounded-xl bg-[#050810] border border-slate-400/20" />
               </div>
 
               {/* Operator Included / Not Included Selector */}
