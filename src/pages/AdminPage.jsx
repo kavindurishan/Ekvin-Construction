@@ -22,7 +22,9 @@ import {
   CheckCircle2,
   Sparkles,
   Settings,
-  Save
+  Save,
+  FileText,
+  Download
 } from 'lucide-react';
 import { api, getAdminToken, setAdminToken } from '../api';
 
@@ -75,6 +77,8 @@ const DEFAULT_SITE_DETAILS = {
   cidaBadge: 'CIDA CS2 · ISO 9001:2015 · SRI LANKA',
   cidaReg: 'CIDA Reg No: CS2-8840 · ISO 9001:2015',
   transportNote: 'Low-Bed Transport Arranged from Badalkumbura',
+  companyProfileUrl: '',
+  companyProfileName: 'Ekvin-Construction-Company-Profile.pdf',
   facebookUrl: '',
   linkedinUrl: '',
   instagramUrl: ''
@@ -302,6 +306,24 @@ export default function AdminPage() {
     showToast('Machinery deleted & synced live');
     notifyPublicTabs();
     loadAll();
+  }
+
+  async function handlePdfUpload(file) {
+    if (!file) return;
+    setUploading(true);
+    try {
+      const { url, fileName } = await api.uploadPdf(file);
+      setSiteForm((prev) => ({
+        ...prev,
+        companyProfileUrl: url,
+        companyProfileName: fileName || 'Ekvin-Company-Profile.pdf'
+      }));
+      showToast('Company Profile PDF uploaded! Click Save Site Details to publish.');
+    } catch (err) {
+      showToast(`PDF upload failed: ${err.message}`);
+    } finally {
+      setUploading(false);
+    }
   }
 
   async function saveSiteDetails(e) {
@@ -1051,6 +1073,82 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
+            </div>
+
+            {/* Company Profile PDF Upload Card */}
+            <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-sm space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <div>
+                  <div className="font-mono text-[10px] font-bold uppercase tracking-widest text-sky-700">
+                    CORPORATE &amp; TENDER PROFILE
+                  </div>
+                  <h3 className="text-lg font-extrabold text-[#041c44]">Company Profile PDF Download</h3>
+                </div>
+                {siteForm.companyProfileUrl ? (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 font-mono text-[11px] font-bold text-emerald-700">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Active on Website
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 border border-slate-200 font-mono text-[11px] font-semibold text-slate-500">
+                    Hidden (No PDF uploaded)
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                <div>
+                  <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    PDF File URL (or Upload Below)
+                  </label>
+                  <input
+                    placeholder="/uploads/... or https://..."
+                    value={siteForm.companyProfileUrl || ''}
+                    onChange={(e) => setSiteForm({ ...siteForm, companyProfileUrl: e.target.value })}
+                    className={INPUT_CLASS}
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <label className="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-bold transition">
+                    <Upload className="w-4 h-4" />
+                    <span>{uploading ? 'Uploading PDF...' : 'Upload PDF (Max 20MB)'}</span>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      className="hidden"
+                      onChange={(e) => handlePdfUpload(e.target.files?.[0])}
+                    />
+                  </label>
+
+                  {siteForm.companyProfileUrl && (
+                    <>
+                      <a
+                        href={siteForm.companyProfileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#041c44] text-xs font-bold transition"
+                      >
+                        <Download className="w-3.5 h-3.5" /> Preview PDF
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setSiteForm({ ...siteForm, companyProfileUrl: '' })}
+                        className="inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 text-xs font-bold transition"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Remove
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {siteForm.companyProfileUrl && (
+                <div className="flex items-center gap-2 text-xs text-slate-600 bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200/80">
+                  <FileText className="w-4 h-4 text-sky-600 shrink-0" />
+                  <span className="truncate font-medium">
+                    {siteForm.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end">
