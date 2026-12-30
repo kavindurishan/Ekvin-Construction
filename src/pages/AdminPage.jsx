@@ -11,8 +11,9 @@ import {
   LogOut,
   Upload,
   ArrowLeft,
-  Delete,
   Lock,
+  Eye,
+  EyeOff,
   X,
   Search,
   Phone,
@@ -67,9 +68,10 @@ const INPUT_CLASS =
 
 export default function AdminPage() {
   const [token, setToken] = useState(getAdminToken());
-  const [pin, setPin] = useState('');
-  const [pinError, setPinError] = useState('');
-  const [pinChecking, setPinChecking] = useState(false);
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authChecking, setAuthChecking] = useState(false);
 
   const [tab, setTab] = useState('projects'); // 'projects' | 'machinery' | 'inquiries'
   const [search, setSearch] = useState('');
@@ -139,61 +141,27 @@ export default function AdminPage() {
     return () => es?.close();
   }, [token, loadAll]);
 
-  const submitPin = useCallback(async (pinValue) => {
-    if (pinValue.length !== 6) return;
-    setPinChecking(true);
-    setPinError('');
+  async function handlePasswordLogin(e) {
+    e.preventDefault();
+    if (!password) return;
+    setAuthChecking(true);
+    setAuthError('');
     try {
-      const res = await api.loginWithPin(pinValue);
+      const res = await api.loginWithPassword(password);
       setAdminToken(res.token);
       setToken(res.token);
-      setPin('');
+      setPassword('');
     } catch (err) {
-      setPinError(err.message || 'Incorrect Security PIN');
-      setTimeout(() => setPin(''), 420);
+      setAuthError(err.message || 'Incorrect Admin Password');
     } finally {
-      setPinChecking(false);
+      setAuthChecking(false);
     }
-  }, []);
-
-  const handleDigit = useCallback(
-    (digit) => {
-      if (pinChecking) return;
-      setPinError('');
-      setPin((prev) => {
-        if (prev.length >= 6) return prev;
-        const next = prev + digit;
-        if (next.length === 6) {
-          setTimeout(() => submitPin(next), 80);
-        }
-        return next;
-      });
-    },
-    [pinChecking, submitPin]
-  );
-
-  // Keyboard support for PIN Pad
-  useEffect(() => {
-    if (token) return;
-    const onKeyDown = (e) => {
-      if (e.key >= '0' && e.key <= '9') {
-        handleDigit(e.key);
-      } else if (e.key === 'Backspace') {
-        setPin((p) => p.slice(0, -1));
-        setPinError('');
-      } else if (e.key === 'Escape') {
-        setPin('');
-        setPinError('');
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [token, handleDigit]);
+  }
 
   function handleLogout() {
     setAdminToken('');
     setToken('');
-    setPin('');
+    setPassword('');
   }
 
   async function handleImageUpload(file, onSuccess) {
@@ -344,7 +312,7 @@ export default function AdminPage() {
   const newInquiryCount = inquiries.filter((i) => i.status === 'New').length;
 
   // ========================================================================
-  // 6-DIGIT SECURITY PIN LOCK SCREEN (LIGHT ARCHITECTURAL THEME)
+  // ADMIN PASSWORD LOGIN SCREEN (LIGHT ARCHITECTURAL THEME)
   // ========================================================================
   if (!token) {
     return (
@@ -379,89 +347,65 @@ export default function AdminPage() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 font-mono text-[10px] font-bold tracking-widest text-sky-700 mb-2">
               <Lock className="w-3 h-3" /> RESTRICTED COMMAND ACCESS
             </span>
-            <h1 className="text-2xl font-extrabold text-[#041c44]">Enter 6-Digit PIN</h1>
+            <h1 className="text-2xl font-extrabold text-[#041c44]">Admin Login</h1>
+            <p className="text-xs text-slate-500 mt-1">Enter your administrator password to continue</p>
           </div>
 
-          {/* 6 PIN Dots */}
-          <motion.div
-            animate={pinError ? { x: [-8, 8, -6, 6, 0] } : { x: 0 }}
+          <motion.form
+            onSubmit={handlePasswordLogin}
+            animate={authError ? { x: [-8, 8, -6, 6, 0] } : { x: 0 }}
             transition={{ duration: 0.35 }}
-            className="flex justify-center gap-2.5 mb-5"
+            className="space-y-4 mb-6"
           >
-            {[0, 1, 2, 3, 4, 5].map((idx) => {
-              const filled = idx < pin.length;
-              return (
-                <div
-                  key={idx}
-                  className={`w-11 h-12 rounded-xl border-2 flex items-center justify-center font-mono text-xl font-bold transition-all ${
-                    pinError
-                      ? 'border-rose-400 bg-rose-50 text-rose-600'
-                      : filled
-                        ? 'border-sky-500 bg-sky-50 text-[#041c44] shadow-[0_0_16px_rgba(14,165,233,0.22)]'
-                        : 'border-slate-200 bg-slate-50 text-slate-300'
-                  }`}
+            <div>
+              <label className="block font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoFocus
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setAuthError('');
+                  }}
+                  placeholder="Enter admin password"
+                  className="w-full pl-10 pr-11 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder:text-slate-400 text-sm focus:bg-white focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 outline-none transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 transition"
                 >
-                  {filled ? '●' : ''}
-                </div>
-              );
-            })}
-          </motion.div>
-
-          {pinError && (
-            <div className="text-center text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 py-2 px-3 rounded-xl mb-4">
-              {pinError}
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
-          )}
 
-          {/* Interactive Numeric Keypad */}
-          <div className="grid grid-cols-3 gap-2.5 mb-6">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-              <button
-                key={d}
-                type="button"
-                disabled={pinChecking}
-                onClick={() => handleDigit(d)}
-                className="h-14 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 active:scale-95 font-display text-xl font-bold text-[#041c44] shadow-sm transition-all"
-              >
-                {d}
-              </button>
-            ))}
+            {authError && (
+              <div className="text-center text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 py-2 px-3 rounded-xl">
+                {authError}
+              </div>
+            )}
+
             <button
-              type="button"
-              onClick={() => {
-                setPin('');
-                setPinError('');
-              }}
-              className="h-14 rounded-2xl bg-slate-100/80 border border-slate-200 hover:border-amber-400 hover:bg-amber-50 font-mono text-xs font-bold text-slate-600 hover:text-amber-700 transition"
+              type="submit"
+              disabled={authChecking || !password}
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-[#041c44] via-blue-700 to-sky-600 hover:brightness-110 disabled:opacity-60 text-white font-bold text-sm shadow-lg shadow-sky-900/15 transition"
             >
-              CLR
+              {authChecking ? 'Verifying...' : 'Sign In to Command Desk'}
             </button>
-            <button
-              type="button"
-              disabled={pinChecking}
-              onClick={() => handleDigit('0')}
-              className="h-14 rounded-2xl bg-slate-50 border border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 active:scale-95 font-display text-xl font-bold text-[#041c44] shadow-sm transition-all"
-            >
-              0
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPin((p) => p.slice(0, -1));
-                setPinError('');
-              }}
-              className="h-14 rounded-2xl bg-slate-100/80 border border-slate-200 hover:border-rose-300 hover:bg-rose-50 flex items-center justify-center text-slate-500 hover:text-rose-600 transition"
-              aria-label="Backspace"
-            >
-              <Delete className="w-5 h-5" />
-            </button>
-          </div>
+          </motion.form>
 
           <div className="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
             <Link to="/" className="hover:text-sky-600 font-semibold inline-flex items-center gap-1 transition">
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Website
             </Link>
-            <span className="font-mono text-[10px] text-slate-400">Keyboard or tap</span>
+            <span className="font-mono text-[10px] text-slate-400">Encrypted JWT</span>
           </div>
         </motion.div>
       </div>
