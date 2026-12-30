@@ -11,6 +11,7 @@ import { fileURLToPath } from 'url';
 import Project from './models/Project.js';
 import Machinery from './models/Machinery.js';
 import Inquiry from './models/Inquiry.js';
+import SiteSettings from './models/SiteSettings.js';
 import { SEED_PROJECTS, SEED_MACHINERY } from './seedData.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -107,6 +108,58 @@ app.post('/api/auth/login', (req, res) => {
     return res.json({ token });
   }
   return res.status(401).json({ error: 'Invalid Admin Password' });
+});
+
+// ============================================================================
+// SITE DETAILS / SETTINGS (PUBLIC READ, ADMIN UPDATE)
+// ============================================================================
+app.get('/api/settings', async (_req, res) => {
+  try {
+    let settings = await SiteSettings.findOne({ key: 'default' });
+    if (!settings) {
+      settings = await SiteSettings.create({ key: 'default' });
+    }
+    res.json(settings);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.put('/api/settings', requireAdmin, async (req, res) => {
+  try {
+    const allowed = [
+      'whatsappNumber',
+      'whatsappDisplay',
+      'hotline',
+      'email',
+      'address',
+      'hqShort',
+      'cidaBadge',
+      'cidaReg',
+      'transportNote',
+      'facebookUrl',
+      'linkedinUrl',
+      'instagramUrl'
+    ];
+    const update = {};
+    for (const field of allowed) {
+      if (req.body && req.body[field] !== undefined) {
+        update[field] = String(req.body[field]).trim();
+      }
+    }
+    if (update.whatsappNumber) {
+      update.whatsappNumber = update.whatsappNumber.replace(/[^\d]/g, '');
+    }
+    const settings = await SiteSettings.findOneAndUpdate(
+      { key: 'default' },
+      { $set: update },
+      { new: true, upsert: true, setDefaultsOnInsert: true }
+    );
+    broadcastUpdate('settings');
+    res.json(settings);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // ============================================================================
