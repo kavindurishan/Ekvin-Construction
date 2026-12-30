@@ -1825,13 +1825,15 @@ export default function HomePage() {
                 )}
 
                 {/* Bottom Action Bar */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/10">
                   <a
                     href={`tel:+${WHATSAPP_NUMBER}`}
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#0d121f] border border-slate-400/20 hover:border-amber-400/60 text-sm font-bold text-white transition"
+                    className="group inline-flex items-center gap-2 pl-2 pr-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 hover:border-amber-400/50 text-xs font-semibold text-slate-200 hover:text-white transition"
                   >
-                    <Phone className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>Call Yard: 077 890 4422</span>
+                    <span className="w-6 h-6 rounded-full bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
+                      <Phone className="w-3 h-3" />
+                    </span>
+                    <span>077 890 4422</span>
                   </a>
 
                   <button
@@ -1843,10 +1845,13 @@ export default function HomePage() {
                         buyPref
                       })
                     }
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs sm:text-sm tracking-wide uppercase shadow-lg shadow-[#25D366]/25 transition"
+                    className="group inline-flex items-center gap-2 pl-2.5 pr-4 py-1.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-slate-950 font-bold text-xs shadow-[0_6px_20px_rgba(37,211,102,0.28)] hover:shadow-[0_8px_24px_rgba(37,211,102,0.42)] active:scale-[0.98] transition"
                   >
-                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                    <span>DISPATCH / QUOTE VIA WHATSAPP</span>
+                    <span className="w-6 h-6 rounded-full bg-slate-950/15 flex items-center justify-center shrink-0">
+                      <WhatsAppIcon className="w-3.5 h-3.5 text-slate-950" />
+                    </span>
+                    <span>WhatsApp Quote</span>
+                    <ArrowUpRight className="w-3.5 h-3.5 opacity-75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                   </button>
                 </div>
               </div>
