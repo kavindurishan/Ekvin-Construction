@@ -22,4 +22,4 @@ const siteSettingsSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model('SiteSettings', siteSettingsSchema);
+export default mongoose.models.SiteSettings || mongoose.model('SiteSettings', siteSettingsSchema);
