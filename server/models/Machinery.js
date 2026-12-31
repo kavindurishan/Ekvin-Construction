@@ -33,4 +33,4 @@ const machinerySchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export default mongoose.model('Machinery', machinerySchema);
+export default mongoose.models.Machinery || mongoose.model('Machinery', machinerySchema);
