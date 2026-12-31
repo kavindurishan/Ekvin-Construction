@@ -228,6 +228,7 @@ app.get('/api/settings', ensureDb, async (_req, res) => {
     if (!settings) {
       settings = await SiteSettings.create({ key: 'default' });
     }
+    res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
     res.json(settings);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -307,7 +308,8 @@ app.post('/api/upload-pdf', requireAdmin, uploadPdf.single('file'), (req, res) =
 // ============================================================================
 app.get('/api/projects', ensureDb, async (_req, res) => {
   try {
-    const projects = await Project.find().sort({ createdAt: -1 });
+    const projects = await Project.find().sort({ createdAt: -1 }).lean();
+    res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
     res.json(projects);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -354,7 +356,8 @@ app.delete('/api/projects/:id', requireAdmin, ensureDb, async (req, res) => {
 // ============================================================================
 app.get('/api/machinery', ensureDb, async (_req, res) => {
   try {
-    const items = await Machinery.find().sort({ createdAt: -1 });
+    const items = await Machinery.find().sort({ createdAt: -1 }).lean();
+    res.setHeader('Cache-Control', 'public, s-maxage=15, stale-while-revalidate=60');
     res.json(items);
   } catch (err) {
     res.status(500).json({ error: err.message });
