@@ -46,7 +46,8 @@ const globalCache = globalThis.__ekvinDbCache || {
 globalThis.__ekvinDbCache = globalCache;
 
 export async function connectDB() {
-  if (!process.env.MONGODB_URI) {
+  const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URL;
+  if (!mongoUri) {
     throw new Error('MONGODB_URI environment variable is missing');
   }
 
@@ -56,7 +57,7 @@ export async function connectDB() {
 
   if (!globalCache.promise) {
     globalCache.promise = mongoose
-      .connect(process.env.MONGODB_URI, {
+      .connect(mongoUri, {
         serverSelectionTimeoutMS: 12000,
         bufferCommands: false
       })
