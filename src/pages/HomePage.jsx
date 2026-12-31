@@ -35,8 +35,8 @@ const DEFAULT_SITE = {
   cidaBadge: 'CIDA CS2 · ISO 9001:2015 · SRI LANKA',
   cidaReg: 'CIDA Reg No: CS2-8840 · ISO 9001:2015',
   transportNote: 'Low-Bed Transport Arranged from Badalkumbura',
-  companyProfileUrl: '',
-  companyProfileName: 'Ekvin-Construction-Company-Profile.pdf',
+  companyProfileUrl: '/uploads/Ekvin-Construction-Company-Profile-2026.pdf',
+  companyProfileName: 'Ekvin-Construction-Company-Profile-2026.pdf',
   facebookUrl: '',
   tiktokUrl: ''
 };
@@ -697,7 +697,6 @@ export default function HomePage() {
             {site.companyProfileUrl && (
               <motion.a
                 href={site.companyProfileUrl}
-                download={site.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'}
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ scale: 1.03, y: -2 }}
@@ -943,6 +942,7 @@ export default function HomePage() {
                             src={p.image}
                             alt={p.title}
                             loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
@@ -1134,6 +1134,7 @@ export default function HomePage() {
                             src={m.image}
                             alt={m.name}
                             loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-[#050810]/85 via-transparent to-transparent" />
@@ -1321,7 +1322,6 @@ export default function HomePage() {
                 {site.companyProfileUrl && (
                   <a
                     href={site.companyProfileUrl}
-                    download={site.companyProfileName || 'Ekvin-Construction-Company-Profile.pdf'}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-between gap-3 p-4 rounded-xl bg-sky-500/10 border border-sky-400/30 hover:border-sky-400 transition group"
@@ -1331,7 +1331,7 @@ export default function HomePage() {
                       <div className="min-w-0">
                         <strong className="block text-white">Official Company Profile (PDF)</strong>
                         <span className="text-xs text-slate-400 block truncate">
-                          Download credentials, CIDA CS2 &amp; fleet overview
+                          View or download credentials, CIDA CS2 &amp; fleet overview
                         </span>
                       </div>
                     </div>
